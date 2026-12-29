@@ -43,3 +43,7 @@ next-env.d.ts
 
 .secrets/
 /amplify.local.json
+
+# testing artifacts
+/playwright-report/
+/test-results/

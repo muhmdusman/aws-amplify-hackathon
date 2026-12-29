@@ -32,7 +32,7 @@ export const projectileMotion: LessonInput = {
   hook: {
     question: "Same kick speed. One ball leaves at 30°, the other at 60°. Which lands farther?",
     context: "Ignore air for now. You'll get to switch it on later.",
-    initialCamera: { position: [16, 9, 30], target: [16, 4, 0] },
+    initialCamera: { position: [17, 9, 44], target: [17, 5, 0] },
   },
   predict: {
     prompt: "Same speed, no air. Which kick lands farther?",
@@ -49,7 +49,7 @@ export const projectileMotion: LessonInput = {
   controls: [
     { kind: "range", id: "theta", label: "Launch angle", symbolLatex: "\\theta", min: 5, max: 85, step: 0.5, default: 30, unit: "°", scale: "linear", safeRange: [5, 85], description: "Angle above the ground.", decimals: 1 },
     { kind: "range", id: "v", label: "Launch speed", symbolLatex: "v_0", min: 5, max: 30, step: 0.1, default: 18, unit: "m/s", scale: "linear", safeRange: [5, 30], description: "Speed at the moment of launch.", decimals: 1 },
-    { kind: "range", id: "k", label: "Air drag", symbolLatex: "k", min: 0, max: 0.4, step: 0.01, default: 0, unit: "s⁻¹", scale: "linear", safeRange: [0, 0.4], description: "0 means vacuum. Larger k means the air slows the ball faster.", decimals: 2 },
+    { kind: "range", id: "k", label: "Air drag", symbolLatex: "k", min: 0, max: 0.4, step: 0.01, default: 0, unit: "1/s", scale: "linear", safeRange: [0, 0.4], description: "0 means vacuum. Larger k means the air slows the ball faster.", decimals: 2 },
   ],
   outputs: [
     { id: "range", label: "Landing distance", symbolLatex: "R", unit: "m", decimals: 2, displayScale: 1 },
@@ -78,7 +78,7 @@ export const projectileMotion: LessonInput = {
     keyIdea: "The two motions are independent. The arc is just both happening at once.",
   },
   challenge: {
-    prompt: "Air drag is on (k = 0.10 s⁻¹). Land on the pad at x = 30 m using only angle and speed.",
+    prompt: "Air drag is on (k = 0.10 per second). Land on the pad at x = 30 m using only angle and speed.",
     targetMetric: "range",
     comparator: "within",
     targetValue: 30,

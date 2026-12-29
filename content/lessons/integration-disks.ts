@@ -32,7 +32,7 @@ export const integrationDisks: LessonInput = {
   hook: {
     question: "How much water fits in this vase? There's no formula for a vase… or is there?",
     context: "Cut it into n thin disks. Each one is a short cylinder with volume π r² Δx. Add them up.",
-    initialCamera: { position: [2, 3.4, 7.5], target: [2, 0, 0] },
+    initialCamera: { position: [2, 4.5, 11.5], target: [2, 0, 0] },
     brokenPreset: { n: 4, rule: 0 },
   },
   predict: {
@@ -120,7 +120,7 @@ export const integrationDisks: LessonInput = {
     },
     {
       id: "meaning",
-      prompt: "What does π ∫₀⁴ r(x)² dx add up?",
+      prompt: "What does the integral π∫ r(x)² dx (from 0 to 4) add up?",
       options: [
         { id: "circles", text: "Circle areas along the axis, each times a tiny thickness" },
         { id: "outline", text: "The length of the vase's outline" },

@@ -71,6 +71,15 @@ export function linearDragPosition(
   return [(vx / k) * e, (l.height ?? 0) - (g / k) * t + ((vy + g / k) / k) * e];
 }
 
+/** Velocity at time t: closed form for vacuum (k = 0) and linear drag. */
+export function velocityAt(l: Launch, k: number, t: number): [number, number] {
+  const g = l.g ?? G0;
+  const [vx, vy] = components(l);
+  if (k <= 0) return [vx, vy - g * t];
+  const e = Math.exp(-k * t);
+  return [vx * e, (vy + g / k) * e - g / k];
+}
+
 export interface Trajectory {
   points: Float32Array; // interleaved x,y
   range: number;

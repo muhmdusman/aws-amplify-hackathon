@@ -1,26 +1,215 @@
 @import "tailwindcss";
 
+/*
+ * Nodal tokens. Light = lab-notebook paper, dark = oscilloscope at night.
+ * Highlighter yellow (--grab) marks everything a student can manipulate.
+ * Text pairs are >= 4.5:1 (checked in docs/evidence/contrast.md).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #eef3f6;
+  --grid: rgb(16 40 72 / 0.07);
+  --surface: #ffffff;
+  --surface-2: #e3eaef;
+  --ink: #0f1b2d;
+  --ink-2: #46566a;
+  --line: #c6d1da;
+  --accent: #13315c;
+  --accent-ink: #ffffff;
+  --grab: #ffd23f;
+  --grab-ink: #2a2100;
+  --vector-force: #d62f3b;
+  --vector-vel: #0b7fa6;
+  --field-pos: #d9480f;
+  --field-neg: #1c6fd1;
+  --exact: #0c8a6a;
+  --sim: #d9480f;
+  --success: #157a46;
+  --warn: #b4410a;
+  --glass: rgb(255 255 255 / 0.82);
+  --shadow: 0 1px 0 rgb(15 27 45 / 0.06), 0 8px 24px -12px rgb(15 27 45 / 0.25);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #08171e;
+  --grid: rgb(127 231 212 / 0.06);
+  --surface: #0f242d;
+  --surface-2: #163440;
+  --ink: #e4f0f3;
+  --ink-2: #9bb3bc;
+  --line: #24434f;
+  --accent: #9fd8ff;
+  --accent-ink: #06202c;
+  --grab: #ffd23f;
+  --grab-ink: #2a2100;
+  --vector-force: #ff6b6e;
+  --vector-vel: #4cc9f0;
+  --field-pos: #ff8a4c;
+  --field-neg: #5aa9ff;
+  --exact: #3ddc97;
+  --sim: #ff9f43;
+  --success: #4ade80;
+  --warn: #fb923c;
+  --glass: rgb(15 36 45 / 0.84);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-grab: var(--grab);
+  --color-grab-ink: var(--grab-ink);
+  --color-force: var(--vector-force);
+  --color-vel: var(--vector-vel);
+  --color-exact: var(--exact);
+  --color-sim: var(--sim);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-glass: var(--glass);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
+  --shadow-lab: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  min-height: 100dvh;
+}
+
+/* Graph-paper ground used behind content sections. */
+.paper {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* Grab-able things: sliders, formula symbols. */
+.grab {
+  background: color-mix(in srgb, var(--grab) 70%, transparent);
+  color: var(--grab-ink);
+  border-radius: 0.3em;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  cursor: ew-resize;
+  touch-action: none;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+/* Interactive equation tokens rendered by KaTeX \htmlData{bind=...}. */
+.eq [data-bind] {
+  display: inline-block;
+  padding: 0 0.08em;
+  border-radius: 0.25em;
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.eq [data-bind][data-kind="control"] {
+  background: color-mix(in srgb, var(--grab) 78%, transparent);
+  color: var(--grab-ink);
+  cursor: ew-resize;
+  touch-action: none;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+}
+.eq [data-bind][data-kind="output"] {
+  color: var(--accent);
+  box-shadow: inset 0 -1px 0 currentColor;
+}
+.eq [data-bind].is-active {
+  transform: scale(1.18);
+  background: var(--grab);
+  color: var(--grab-ink);
+}
+.eq [data-bind]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Range input styled as a lab slider with a yellow thumb. */
+input[type="range"].lab-range {
+  appearance: none;
+  width: 100%;
+  height: 2.25rem;
+  background: transparent;
+  touch-action: pan-y;
+}
+input[type="range"].lab-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--line) var(--fill, 50%));
+}
+input[type="range"].lab-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+input[type="range"].lab-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+input[type="range"].lab-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--grab);
+  border: 2px solid var(--grab-ink);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+input[type="range"].lab-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--grab);
+  border: 2px solid var(--grab-ink);
+}
+
+.katex {
+  font-size: 1.12em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

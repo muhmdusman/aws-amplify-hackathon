@@ -128,8 +128,8 @@ export const limitsDt: LessonInput = {
       ],
       correctId: "overshoot",
       misconceptionFeedback: {
-        weak: "The force law is identical every step: a = −GM r̂/r². What changes is where the jump lands, not the gravity.",
-        rounding: "Rounding errors are around 10⁻¹⁶, far too small to see. The drift tracks Δt, so it comes from the size of the jumps.",
+        weak: "The force law is identical every step: gravity always pulls toward the centre with the same rule, a = GM/r². What changes is where the jump lands, not the gravity.",
+        rounding: "Rounding errors are about 0.0000000000000001, far too small to see. The drift tracks Δt, so it comes from the size of the jumps.",
         real: "This model has no air or engine, and a real orbit like this repeats. The spiral is an artefact of the method.",
       },
       sceneHighlight: { preset: { dt: 0.3, method: 0 }, note: "Big Δt: each straight jump leaves the circle." },
@@ -145,7 +145,7 @@ export const limitsDt: LessonInput = {
       ],
       correctId: "half",
       misconceptionFeedback: {
-        quarter: "A quarter would be a second-order method. Euler is first order: error ∝ Δt.",
+        quarter: "A quarter would be a second-order method. Euler is first order: the error is proportional to Δt.",
         same: "Try it: the readout changes every time you move Δt.",
         double: "More jumps, but each one is shorter and much more accurate, so the total error shrinks.",
       },
@@ -155,7 +155,7 @@ export const limitsDt: LessonInput = {
       id: "rk4",
       prompt: "Switch to RK4. Why does it look almost perfect even with Δt = 0.1?",
       options: [
-        { id: "four", text: "It samples the slope four times per jump, so its error shrinks like Δt⁴" },
+        { id: "four", text: "It samples the slope four times per jump, so its error shrinks like Δt to the 4th power" },
         { id: "secret", text: "It quietly uses a smaller Δt" },
         { id: "knows", text: "It knows the formula for the circle" },
       ],

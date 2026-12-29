@@ -27,7 +27,7 @@ export const breakItSandbox: LessonInput = {
     { title: "OpenStax Calculus Vol. 2, §4.2 Direction Fields and Numerical Methods", url: "https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods", usedFor: "Euler's method and step-size error" },
     { title: "Glenn Fiedler, Fix Your Timestep!", url: "https://gafferongames.com/post/fix_your_timestep/", usedFor: "Fixed-timestep accumulator used by every Nodal simulation" },
   ],
-  simplifications: ["Rigid massless rod", "Point bob, L = 1 m", "Damping ∝ angular speed"],
+  simplifications: ["Rigid massless rod", "Point bob, L = 1 m", "Damping grows with speed"],
   template: "custom",
   scene: "sandbox",
   hook: {
@@ -65,7 +65,7 @@ export const breakItSandbox: LessonInput = {
       safeRange: [1, 2],
       description: "Euler moves the bob with the old speed; semi-implicit uses the new speed.",
     },
-    { kind: "range", id: "c", label: "Damping", symbolLatex: "c", min: -0.5, max: 1, step: 0.01, default: 0.1, unit: "s⁻¹", scale: "linear", safeRange: [0, 1], description: "Air resistance at the pivot. Real damping is never negative.", decimals: 2 },
+    { kind: "range", id: "c", label: "Damping", symbolLatex: "c", min: -0.5, max: 1, step: 0.01, default: 0.1, unit: "1/s", scale: "linear", safeRange: [0, 1], description: "Air resistance at the pivot. Real damping is never negative.", decimals: 2 },
   ],
   outputs: [
     { id: "ratio", label: "Energy after 20 s ÷ energy at start", symbolLatex: "E_{20}/E_0", unit: "", decimals: 3, displayScale: 1 },
