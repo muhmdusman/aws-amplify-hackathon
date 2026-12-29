@@ -1,0 +1,71 @@
+import type { NextConfig } from "next";
+
+// Security headers are set here because amplify.jsonc has no headers setting.
+// connect-src must allow the Amplify backend origin for the Data API and auth.
+const backendOrigin = (() => {
+  try {
+    return process.env.AMPLIFY_BACKEND_URL
+      ? new URL(process.env.AMPLIFY_BACKEND_URL).origin
+      : "";
+  } catch {
+    return "";
+  }
+})();
+
+const isDev = process.env.NODE_ENV !== "production";
+
+const csp = [
+  "default-src 'self'",
+  // Next.js inlines bootstrap scripts; dev mode also needs eval for HMR.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self'${backendOrigin ? ` ${backendOrigin}` : ""}${isDev ? " ws: http://localhost:*" : ""}`,
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const nextConfig: NextConfig = {
+  // Values Amplify injects at build time; both are safe in browser code.
+  env: {
+    AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL ?? "",
+    AMPLIFY_BACKEND_PUBLISHABLE_KEY:
+      process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? "",
+  },
+  poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;
