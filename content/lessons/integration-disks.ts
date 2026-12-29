@@ -2,7 +2,7 @@ import type { LessonInput } from "@/lib/schema/lesson";
 
 const NCP_MATHS = "National Curriculum of Pakistan 2022-23, Mathematics Grades 9-12 (NCC / FBISE)";
 
-export const integrationDisks = {
+export const integrationDisks: LessonInput = {
   id: "integration-disks",
   slug: "integration-disks",
   wave: 1,
@@ -148,4 +148,4 @@ export const integrationDisks = {
     },
   ],
   i18nKeyPrefix: "lessons.integration-disks",
-} satisfies LessonInput;
+};

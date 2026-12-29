@@ -2,7 +2,7 @@ import type { LessonInput } from "@/lib/schema/lesson";
 
 const NCP_PHYSICS = "National Curriculum of Pakistan 2022-23, Physics Grades 9-12 (NCC / FBISE)";
 
-export const projectileMotion = {
+export const projectileMotion: LessonInput = {
   id: "projectile-motion",
   slug: "projectile-motion",
   wave: 1,
@@ -143,4 +143,4 @@ export const projectileMotion = {
     },
   ],
   i18nKeyPrefix: "lessons.projectile-motion",
-} satisfies LessonInput;
+};

@@ -2,7 +2,7 @@ import type { LessonInput } from "@/lib/schema/lesson";
 
 const NCP_MATHS = "National Curriculum of Pakistan 2022-23, Mathematics Grades 9-12 (NCC / FBISE)";
 
-export const limitsDt = {
+export const limitsDt: LessonInput = {
   id: "limits-dt",
   slug: "limits-dt",
   wave: 1,
@@ -168,4 +168,4 @@ export const limitsDt = {
     },
   ],
   i18nKeyPrefix: "lessons.limits-dt",
-} satisfies LessonInput;
+};

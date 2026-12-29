@@ -2,7 +2,7 @@ import type { LessonInput } from "@/lib/schema/lesson";
 
 const NCP_PHYSICS = "National Curriculum of Pakistan 2022-23, Physics Grades 9-12 (NCC / FBISE)";
 
-export const breakItSandbox = {
+export const breakItSandbox: LessonInput = {
   id: "break-it-sandbox",
   slug: "break-it-sandbox",
   wave: 1,
@@ -153,4 +153,4 @@ export const breakItSandbox = {
     },
   ],
   i18nKeyPrefix: "lessons.break-it-sandbox",
-} satisfies LessonInput;
+};
