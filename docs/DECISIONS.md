@@ -39,9 +39,9 @@ System CLI is 2.38.0 and rejects `amplifygen3`. `/projects` outside the workspac
 
 The brief names NCP 2022-23. While verifying, we found NCC's notification of **July 31, 2026** (F. No.1-1/2025/NCC(Acad)) approving **NCP-2026** for Grades IX–XII, a rationalization of NCP 2022-23, effective **academic year 2027** in ICT and federal institutions. We map every lesson to NCP 2022-23 SLO codes (the FBISE PDFs we could download and cite) and list NCP-2026 alignment as a roadmap task. Grade 8 has no NCP 2022-23 "PG 9-12" document; Grade 8 lessons cite the SNC/NCP primary-middle documents or the Grade 9 SLO they prepare for, labelled as such.
 
-## D-05 Interactive equation: KaTeX + DOM token overlay (2026-12-29)
+## D-05 Interactive equation: KaTeX `\htmlData` tokens (2026-12-29, revised)
 
-KaTeX renders static HTML. We render each equation as a row of tokens: bound symbols are focusable `role="slider"` spans (drag horizontally, arrow keys, Home/End) wrapping their own KaTeX fragment; operators and constants are plain KaTeX fragments. Each token's value is shown under it in a small readout, so dragging `Δt` in the formula moves the same zustand parameter the scene slider moves. Alternative: MathLive (heavier, editing-oriented) or MathJax (larger). Rejected on bundle weight.
+Lesson authors write `\bind{token}{symbol}`; it becomes `\htmlData{bind=token}{symbol}` and KaTeX renders the whole formula (fractions and all) with `trust` limited to `\htmlData`. After render, bound control symbols become `role="slider"` elements (drag sideways, arrows, PageUp/PageDown, Home/End) wired to the same store as the scene sliders; output symbols highlight when their value changes. KaTeX's `aria-hidden` is lifted only along the path to bound symbols, and the figure has a spoken-text label. A second line re-renders the equation with live numbers at most ~12 times a second. Alternatives (MathLive, MathJax) rejected on bundle weight.
 
 ## D-06 No WebSockets: polling for the Predict histogram (2026-12-29)
 
