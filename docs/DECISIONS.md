@@ -58,10 +58,18 @@ Watermelon's MCP returns shadcn-registry items. Many animated items depend on `m
 
 Pivot (anti-loop rule): write migrations and the two-account RLS test exactly as the Amplify skill prescribes (SDK, users A/B/anon through the Data API), keep them runnable with one command on a machine with Docker, and build all frontend/sim work in the meantime. The app degrades gracefully when `AMPLIFY_BACKEND_URL` is unset: predictions and progress stay local, and Share Challenge falls back to a self-contained `#p=` URL fragment (no server). Human steps are in `PROGRESS.md` → BLOCKED.
 
-## D-09 Static-first share links (2026-12-29)
+## D-09 Static-first share links (2026-12-29, revised)
 
-`/c/[code]` is one prerendered shell; the code is read client-side and resolved through the Data API (`shared_challenges` select by code, anon allowed). This keeps `/c/*` on the CDN, avoiding SSR compute per open. Requires an Amplify rewrite from `/c/*` to `/c/` (see `core-routes.md` in the skill) or a static `/c?code=` form; we use `/c/?k=CODE` plus a pretty-path rewrite once deployed.
+`/c/[code]` is one page with `dynamic = "force-static"` and `dynamicParams = true`: each code path renders once (a tiny shell that doesn't depend on the code) and is then cached; the code is resolved in the browser through the Data API. Without a backend, links use `/c/local#<base64url preset>`, so the preset never reaches a server. Both paths validate with the same Zod `presetSchema` plus the lesson's own control ranges.
 
 ## D-10 Gravity constant (2026-12-29)
 
 Simulations use standard gravity **g = 9.80665 m/s²** (NIST/CGPM). UI shows "g ≈ 9.81 m/s²", and the curriculum SLO P-09-B-10 uses 9.8 m/s². Quiz arithmetic states which value it uses.
+
+## D-11 PostgreSQL can't run in this sandbox; SQL checked with libpg_query (2026-12-29)
+
+Tried `@embedded-postgres/linux-x64` 17 binaries. Postgres refuses to run as root, and `runuser`, `su` and `setpriv` all fail here (`cannot set groups` / `setresgid failed`). Three attempts, then pivoted per the anti-loop rule: every migration is parsed with `pglast` (libpg_query, PostgreSQL's own parser), PL/pgSQL bodies with `parse_plpgsql_json`, and Vitest checks structure (naming, RLS enabled on every table, UPDATE paired with SELECT + WITH CHECK, `search_path` pinned on definer functions, vote allowlist matches lesson options). Semantics (grants, policies, `auth.uid()`) still need `npm run test:rls` against `aws amplifygen3 local run` or `preview`.
+
+## D-12 Lesson-page load performance (2026-12-29)
+
+Fixes made: WebGL detection no longer creates a throwaway context, and scene mount waits for `requestIdleCallback` after hydration; Zod runs `jitless` (removed a CSP `eval` violation that cost Best Practices points). Result: `/lesson/limits-dt` TBT 995 → 299 ms. Still open: one 175–523 ms task while three.js compiles shaders under 4× CPU throttle. Next options: share one material set across scenes, pre-warm with `gl.compileAsync`, or render the first frame with the 2D canvas and swap to 3D on interaction (as the landing hero already does).
