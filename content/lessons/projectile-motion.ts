@@ -9,7 +9,7 @@ export const projectileMotion: LessonInput = {
   status: "built",
   title: "Projectile motion: two motions, one arc",
   summary:
-    "Launch a ball over a wall and onto a landing pad. Watch the horizontal and vertical velocity arrows behave completely differently.",
+    "Launch a ball onto a landing pad 30 m away. Watch the horizontal and vertical velocity arrows behave completely differently.",
   gradeBand: "11",
   subject: "physics",
   concepts: ["projectile", "range", "launch angle", "velocity components", "air resistance", "kinematics"],

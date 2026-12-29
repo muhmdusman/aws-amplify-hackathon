@@ -3,7 +3,7 @@
 /*
  * Nodal tokens. Light = lab-notebook paper, dark = oscilloscope at night.
  * Highlighter yellow (--grab) marks everything a student can manipulate.
- * Text pairs are >= 4.5:1 (checked in docs/evidence/contrast.md).
+ * Body text pairs target >= 4.5:1; Lighthouse colour-contrast passes on every page (docs/evidence/lighthouse).
  */
 :root {
   --bg: #eef3f6;

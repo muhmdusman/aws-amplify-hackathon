@@ -98,7 +98,7 @@ function SandboxContent({ onEnergy }: { onEnergy: (ratio: number) => void }) {
       <points geometry={trailGeo}>
         <pointsMaterial color={pal.sim} size={0.025} sizeAttenuation />
       </points>
-      <group position={[1.2, -1.35, 0]}>
+      <group position={[1.05, -1.4, 0]}>
         <mesh position={[0, 0.25, -0.02]}>
           <boxGeometry args={[0.2, 0.5, 0.02]} />
           <meshBasicMaterial color={pal.line} />
@@ -118,7 +118,7 @@ export default function SandboxScene3D({ lesson, onContextLost }: SceneProps) {
       <Stage camera={lesson.hook.initialCamera} onContextLost={onContextLost} label="Pendulum with an energy bar">
         <SandboxContent onEnergy={push} />
       </Stage>
-      <p ref={ref} className="pointer-events-none absolute end-3 top-14 rounded-md bg-glass px-2 py-1 text-sm font-semibold" dir="ltr" aria-live="off" />
+      <p ref={ref} className="pointer-events-none absolute bottom-3 end-3 rounded-md bg-glass px-2 py-1 text-sm font-semibold" dir="ltr" aria-live="off" />
     </div>
   );
 }

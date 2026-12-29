@@ -2,7 +2,7 @@
  * Lesson schema. Every lesson is validated at build time (Vitest + the
  * validate-content script) and again when a lesson module is loaded.
  */
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const GRADES = ["8", "9", "10", "11", "12"] as const;
 export const SUBJECTS = [

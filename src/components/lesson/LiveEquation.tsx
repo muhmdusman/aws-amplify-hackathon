@@ -33,6 +33,7 @@ export function LiveEquation({ lesson, compact = false }: { lesson: Lesson; comp
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    exposeBoundTokens(host);
     const cleanups: (() => void)[] = [];
     for (const el of host.querySelectorAll<HTMLElement>("[data-bind]")) {
       const b = lesson.equation.bindings.find((x) => x.token === el.dataset.bind);
@@ -171,4 +172,25 @@ function OutputValue({ v, decimals, unit }: { v: number; decimals: number; unit:
       {unit && <span className="ms-1 text-sm text-ink-2">{unit}</span>}
     </span>
   );
+}
+
+/**
+ * KaTeX marks its visual HTML aria-hidden, which would hide our focusable
+ * symbols from assistive tech. Un-hide the tree, then hide every glyph that
+ * isn't on the path to a bound symbol. The group's aria-label reads the
+ * whole equation; each bound symbol is a labelled slider or output.
+ */
+function exposeBoundTokens(host: HTMLElement) {
+  const root = host.querySelector<HTMLElement>(".katex-html");
+  if (!root) return;
+  root.removeAttribute("aria-hidden");
+  const walk = (el: Element) => {
+    for (const child of Array.from(el.children)) {
+      if (child.matches("[data-bind]")) {
+        for (const g of Array.from(child.children)) g.setAttribute("aria-hidden", "true");
+      } else if (child.querySelector("[data-bind]")) walk(child);
+      else child.setAttribute("aria-hidden", "true");
+    }
+  };
+  walk(root);
 }

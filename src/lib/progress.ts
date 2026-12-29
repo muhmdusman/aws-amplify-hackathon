@@ -2,7 +2,7 @@
  * Guest progress lives only in this browser's localStorage. Nothing personal
  * is stored: lesson ids, chosen option ids, and booleans.
  */
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 const KEY = "nodal.progress.v1";
 

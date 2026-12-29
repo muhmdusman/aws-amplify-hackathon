@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import type { Lesson } from "@/lib/schema/lesson";
 import { t } from "@/lib/i18n";
 import { useLessonStore } from "@/lessons/store";
@@ -7,39 +7,67 @@ import { SCENES_2D, SCENES_3D } from "./registry";
 
 type Mode = "detecting" | "3d" | "2d" | "lost";
 
-/** WebGL check. `?webgl=0` forces the 2D fallback (used by tests and for slow devices). */
+/**
+ * Cheap WebGL check (no context is created). `?webgl=0` forces the 2D
+ * fallback. A device that reports WebGL but fails to create a context is
+ * caught by the error boundary below and also falls back to 2D.
+ */
 export function webglAvailable(): boolean {
   try {
     if (new URLSearchParams(window.location.search).get("webgl") === "0") return false;
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
-    const ok = !!gl;
-    (gl as WebGLRenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext();
-    return ok;
+    return typeof window.WebGL2RenderingContext === "function" || typeof window.WebGLRenderingContext === "function";
   } catch {
     return false;
   }
+}
+
+class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Run after hydration has finished and the main thread is idle. */
+function whenIdle(cb: () => void): () => void {
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(cb, { timeout: 800 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(cb, 50);
+  return () => clearTimeout(id);
 }
 
 export function SceneHost({ lesson }: { lesson: Lesson }) {
   const [mode, setMode] = useState<Mode>("detecting");
   const note = useLessonStore((s) => s.sceneNote);
 
-  useEffect(() => {
-    // Detection must run in the browser after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMode(webglAvailable() ? "3d" : "2d");
-  }, []);
+  useEffect(() => whenIdle(() => setMode(webglAvailable() ? "3d" : "2d")), []);
 
   const Scene3D = SCENES_3D[lesson.scene];
   const Scene2D = SCENES_2D[lesson.scene];
 
   return (
     <div className="relative h-full w-full" data-scene-mode={mode}>
-      {mode === "3d" && Scene3D && <Scene3D lesson={lesson} onContextLost={() => setMode("lost")} />}
+      {mode === "detecting" && (
+        <div className="grid h-full w-full place-items-center text-ink-2" role="status">
+          {t("scene.loading")}
+        </div>
+      )}
+      {mode === "3d" && Scene3D && (
+        <SceneBoundary onError={() => setMode("lost")}>
+          <Scene3D lesson={lesson} onContextLost={() => setMode("lost")} />
+        </SceneBoundary>
+      )}
       {(mode === "2d" || mode === "lost") && Scene2D && <Scene2D lesson={lesson} />}
       {(mode === "2d" || mode === "lost") && (
-        <p className="pointer-events-none absolute start-3 bottom-3 max-w-[calc(100%-1.5rem)] rounded-md bg-glass px-3 py-1 text-xs text-ink-2" role="status">
+        <p className="pointer-events-none absolute bottom-3 start-3 max-w-[calc(100%-1.5rem)] rounded-md bg-glass px-3 py-1 text-xs text-ink-2" role="status">
           {mode === "lost" ? t("scene.lost") : t("scene.fallback")}
         </p>
       )}

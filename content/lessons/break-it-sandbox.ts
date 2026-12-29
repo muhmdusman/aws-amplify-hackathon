@@ -33,7 +33,7 @@ export const breakItSandbox: LessonInput = {
   hook: {
     question: "Someone broke this pendulum. It swings higher every time, free energy forever. Find the bugs.",
     context: "Three settings run its physics: the time step Δt, the update method, and the damping c. At least one is wrong.",
-    initialCamera: { position: [0, -0.4, 3.4], target: [0, -0.6, 0] },
+    initialCamera: { position: [0, -0.55, 4.3], target: [0, -0.7, 0] },
     brokenPreset: { dt: 0.08, method: 0, c: -0.1 },
   },
   predict: {
