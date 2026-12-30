@@ -52,6 +52,16 @@ describe("forces (lesson 1)", () => {
 
 describe("types of force (lesson 2)", () => {
   const s = getScene("force-types");
+  it("free-body diagram: the 1 kg book's two forces are equal and opposite, labelled m g", () => {
+    const f = s.frame(0, s.defaults, "fbd").prims;
+    const W = f.find((p) => p.id === "fbd-W");
+    const N = f.find((p) => p.id === "fbd-N");
+    if (W?.k !== "arrow" || N?.k !== "arrow") throw new Error("arrows");
+    expect(W.v[1]).toBeLessThan(0);
+    expect(W.v[1]).toBeCloseTo(-N.v[1], 12);
+    expect(W.label).toBe(`weight ${(1 * G0).toFixed(1)} N`);
+    expect(N.label).toBe(`normal force ${(1 * G0).toFixed(1)} N`);
+  });
   it("book on a table: normal force equals weight", () => {
     const f = s.frame(0, s.defaults, "all").prims;
     const W = f.find((p) => p.id === "W-book")!;

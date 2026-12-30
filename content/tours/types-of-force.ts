@@ -92,6 +92,23 @@ export const typesOfForce: TourInput = {
       },
     },
     {
+      id: "free-body",
+      section: "how",
+      title: "Draw the forces",
+      cue: "fbd",
+      stage: "diagram",
+      view: { target: [0.2, 0, 0], radius: 1.6, w: 3.6, h: 3.1 },
+      show: ["fbd"],
+      alt: "A free-body diagram of the book: a plain box with one red arrow pointing down, labelled weight 9.8 N, and an equal red arrow pointing up, labelled normal force 9.8 N.",
+      terms: [{ word: "free-body diagram", meaning: "A simple sketch of one object with an arrow for each force on it." }],
+      beats: [
+        { text: "Scientists sketch the forces on one object like this. It is called a free-body diagram." },
+        { text: "Draw the object as a simple box. Then draw one arrow for each force on it.", highlight: ["fbd-book"] },
+        { text: "Each arrow starts on the object and points the way its force acts.", highlight: ["fbd-W", "fbd-N"] },
+        { text: "The two arrows are the same length, so the forces balance." },
+      ],
+    },
+    {
       id: "tension",
       section: "how",
       title: "Tension",

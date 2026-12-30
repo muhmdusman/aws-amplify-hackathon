@@ -1,7 +1,8 @@
 /**
  * Types of force: five small stations side by side, one force each.
  * weight (falling apple), normal (book on a table), tension (hanging lamp),
- * friction (sliding box) and air resistance (falling parachute, F = k v²).
+ * friction (sliding box) and air resistance (falling parachute, F = k v²),
+ * plus a flat free-body diagram of the book.
  */
 import { fallWithDrag, G0, slide } from "@/sim/mechanics";
 import type { Frame, Prim, SceneDef } from "../types";
@@ -97,6 +98,21 @@ function frictionStation(t: number): Prim[] {
   ];
 }
 
+/**
+ * Free-body diagram of the resting book: drawn flat in 2D (a diagram step),
+ * one box and one arrow per force, both arrows from the centre. The book is
+ * 1 kg, so each force is 9.8 N and the arrows are the same length.
+ */
+function freeBody(): Prim[] {
+  const L = 1.05;
+  return [
+    { k: "box", id: "fbd-book", p: [0, 0, 0], s: [0.9, 0.3, 0.01], tone: "b", tags: ["fbd", "book"] },
+    arrow("fbd-W", [0, 0, 0], [0, -L, 0], "force", "weight 9.8 N", ["fbd", "weight"]),
+    arrow("fbd-N", [0, 0, 0], [0, L, 0], "force", "normal force 9.8 N", ["fbd", "normal"]),
+    label("fbd-name", [0.85, 0, 0], "the book", ["fbd"], true),
+  ];
+}
+
 function airStation(t: number, m: number, area: number): { prims: Prim[]; v: number; vt: number; ratio: number } {
   const x = STATIONS.air;
   const vt = terminalSpeed(m, area);
@@ -135,6 +151,7 @@ export const forceTypesScene: SceneDef = {
     // One station on its own, so a close-up shows no half-cut neighbours.
     weight: { duration: Infinity },
     normal: { duration: Infinity },
+    fbd: { duration: Infinity },
     tension: { duration: Infinity },
     friction: { duration: Infinity },
     air: { duration: Infinity },
@@ -156,6 +173,8 @@ export const forceTypesScene: SceneDef = {
         return { prims: weightStation(t), readouts };
       case "normal":
         return { prims: normalStation(), readouts };
+      case "fbd":
+        return { prims: freeBody(), readouts };
       case "tension":
         return { prims: tensionStation(t), readouts };
       case "friction":
