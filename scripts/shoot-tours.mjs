@@ -13,6 +13,22 @@ const query = flags.has("--webgl=0") ? "?webgl=0" : "";
 const theme = flags.has("--theme=dark") ? "dark" : "light";
 const VPS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const settle = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let good = 0;
+        let prev = performance.now();
+        const start = prev;
+        const loop = (now) => {
+          good = now - prev < 50 ? good + 1 : 0;
+          prev = now;
+          if (good >= 10 || now - start > 4000) resolve();
+          else requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }),
+  );
 const problems = [];
 let shots = 0;
 for (const slug of slugs) {
@@ -28,6 +44,9 @@ for (const slug of slugs) {
     await counter.waitFor();
     const total = Number((await counter.textContent()).match(/of (\d+)/)[1]);
     for (let i = 1; i <= total; i++) {
+      // Software WebGL can stall for a moment when a step mounts new objects, and the
+      // stage clock skips stalls; wait for smooth frames so every shot shows the same moment.
+      await settle(page);
       await page.waitForTimeout(i === 1 ? 2600 : 2200);
       const step = await page.locator("main[data-step]").getAttribute("data-step");
       await page.screenshot({ path: path.join(dir, `${String(i).padStart(2, "0")}-${step}-${vp}${query ? "-2d" : ""}${theme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 62 });
