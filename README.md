@@ -14,7 +14,7 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 Many students meet forces and motion as words and formulas to memorise, often without a lab to try anything in. The ideas never get a chance to make sense, so the classic mix-ups survive: "moving things need a force to keep moving", "a heavier pendulum swings faster", "the ball is thrown outward when the string is cut".
 
-Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, and needs no account.
+Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, needs no account, and once the lessons are saved on the device it works with no internet at all.
 
 ## How a guided tour works
 
@@ -83,6 +83,7 @@ flowchart LR
 - **A lesson is data.** A tour (`content/tours/*.ts`) is a list of steps; each step names a scene cue, a camera view, and sentences ("beats") with the time each one starts and what it shows or highlights. A new tour is mostly content.
 - **One scene, two renderers.** A scene (`src/tours/scenes/`) returns a list of primitives (boxes, balls, arrows, springs, labels, graphs) for any moment. The three.js renderer and the 2D canvas renderer draw the same list, so the 2D fallback (`?webgl=0`, no WebGL, or a lost context) shows every step.
 - **Static pages.** Every page is prerendered (`generateStaticParams`), so viewing a lesson uses CDN requests, not server compute. `/explore` and `/map` redirect to `/learn`.
+- **Offline.** "Save lessons for offline" on `/learn` stores every guided tour and the pages around them on the device (about 7 MB), through a small service worker (`public/sw.js`). Saved lessons open, play in 3D and link to each other with no connection; a page that isn't saved shows `/offline`. Nothing is stored until the student asks. Each saved page is kept with the files of its own build, and a saved copy is refreshed in the background after the site is updated ([D-27](docs/DECISIONS.md)). Nodal can also be added to a phone's home screen.
 - **Backend.** The advanced experiments use the Amplify Gen 3 backend for anonymous prediction votes and short share links, behind row level security. Without a backend they fall back to on-device mode.
 
 | Table / function | Who can do what |
@@ -125,7 +126,7 @@ npm run build && npm start     # frontend only; votes and share links fall back 
 aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (293 Vitest tests), `npx playwright test` (120 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `npm run test:rls` (needs a backend).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (293 Vitest tests), `npx playwright test` (124 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `node scripts/offline-check.mjs <url>` (saves the lessons, then opens every one offline), `npm run test:rls` (needs a backend).
 
 ## Running cost
 

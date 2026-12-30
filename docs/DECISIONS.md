@@ -130,3 +130,13 @@ Next.js prefetches the code of every visible link. On `/search` (15 results) and
 
 A lesson is *built* when it is playable and the unit tests, end-to-end tests (desktop 1440×900 and phone 390×844) and every-step screenshots pass on a local production build. It becomes *verified* only when the end-to-end tests and every-step screenshots also pass against a deployed preview with no console errors. The experiments use the backend for votes and share links, so they stay *built* until `npm run test:rls` has run against a deployed backend.
 
+## D-27 Lessons work offline once a student saves them (2026-12-30)
+
+Nodal is for students whose connection may be slow, shared or missing, so every guided tour can be saved on the device ("Save lessons for offline" on `/learn`, about 7 MB) and then opens, plays (in 3D too) and links to the others with no connection. A service worker (`public/sw.js`, plain script, no library) does it:
+
+- **Nothing is stored until the student asks.** Without a saved copy, a page that can't load shows `/offline`, which lists the lessons, instead of the browser's error page. Rejected: caching every page visited, which fills small phones without asking and leaves pages whose code was never fully downloaded.
+- **Pages come from the network first**, and from the saved copy when the network fails or takes over 5 s. React Server Component requests go to the network only; when one fails, Next.js loads the whole page instead, which the saved copy answers.
+- **A saved page and its files come from the same build.** File names are hashed, so they are kept per build (`nodal-static-<build>`); older builds' files are deleted only after a complete save. The service worker follows each page's files, CSS fonts and the lazy chunks named inside JS (the 3D view), so nothing a lesson loads later is missing.
+- **Saved lessons follow updates.** The page knows its build id (`NODAL_BUILD`, the git commit); if the saved copy is older, it is downloaded again in the background while online.
+
+If the 3D code can't be downloaded at all, the lesson keeps its 2D view instead of failing.
