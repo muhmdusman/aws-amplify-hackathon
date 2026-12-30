@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Dashboard } from "@/components/catalog/Dashboard";
-import { LESSONS } from "@/lessons/registry";
+import { CATALOG } from "@/lessons/catalog";
 
 export const metadata: Metadata = { title: "My progress" };
 
@@ -10,7 +10,7 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-5xl px-4 py-8">
         <h1 className="font-display text-4xl font-extrabold">My progress</h1>
         <p className="mt-1 text-ink-2">Saved only in this browser. Nothing here is sent to a server.</p>
-        <Dashboard lessons={LESSONS.map((l) => ({ id: l.id, title: l.title }))} />
+        <Dashboard items={CATALOG} />
       </div>
     </main>
   );

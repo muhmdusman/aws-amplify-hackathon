@@ -1,32 +1,42 @@
 import { describe, expect, it } from "vitest";
 import coverage from "./coverage.json";
+import { TOURS } from "./tours";
 import { LESSONS } from "@/lessons/registry";
 
 const ids = new Set(coverage.concepts.map((c) => c.id));
 
 describe("coverage.json is honest", () => {
-  it("has unique ids and valid prerequisites", () => {
+  it("has unique ids", () => {
     expect(ids.size).toBe(coverage.concepts.length);
-    for (const c of coverage.concepts) for (const p of c.prerequisites) expect(ids.has(p), `${c.id} → ${p}`).toBe(true);
   });
 
-  it("every lesson appears with the same status", () => {
+  it("lists every guided tour with its real status", () => {
+    for (const t of TOURS) {
+      const c = coverage.concepts.find((x) => x.lessonId === t.id);
+      expect(c, t.id).toBeDefined();
+      expect(c!.kind).toBe("tour");
+      expect(c!.status).toBe(t.status);
+    }
+  });
+
+  it("lists every advanced experiment with its real status", () => {
     for (const l of LESSONS) {
       const c = coverage.concepts.find((x) => x.lessonId === l.id);
       expect(c, l.id).toBeDefined();
+      expect(c!.kind).toBe("experiment");
       expect(c!.status).toBe(l.status);
     }
   });
 
-  it("no concept claims built/verified without a real lesson", () => {
+  it("never claims built or verified without a real lesson", () => {
+    const real = new Set([...TOURS.map((t) => t.id), ...LESSONS.map((l) => l.id)]);
     for (const c of coverage.concepts) {
-      if (c.status === "built" || c.status === "verified") {
-        expect(LESSONS.some((l) => l.id === c.lessonId), c.id).toBe(true);
-      }
+      if (c.status !== "planned") expect(real.has(c.lessonId ?? ""), c.id).toBe(true);
+      else expect(c.lessonId, c.id).toBeUndefined();
     }
   });
 
-  it("covers grades 8 to 12", () => {
-    for (const g of ["8", "9", "10", "11", "12"]) expect(coverage.concepts.some((c) => c.grade === g), g).toBe(true);
+  it("makes no syllabus claims", () => {
+    expect(JSON.stringify(coverage)).not.toMatch(/curriculum|NCP|SLO|FBISE/i);
   });
 });

@@ -1,126 +1,139 @@
 # Nodal
 
-**Don't memorize it. See it, break it, predict it.**
+**Understand science by watching it work.**
 
-Free 3D experiments for Grades 8–12 maths and science, built for students in Pakistan's National Curriculum and open to anyone. In every lesson the equation is the controller: drag a symbol inside the formula and the experiment changes in front of you. No sign-up, no ads, no trackers.
+Nodal is a free set of short, guided physics lessons for students aged about 13 to 18. Each lesson explains one idea a step at a time while an animation shows it happening, and only then hands the student the controls. No sign-up, no ads, no trackers.
 
 Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
-![Limits lesson: the broken Euler orbit spirals away from the exact circle](docs/evidence/screens/lesson_limits-dt-desktop-dark.png)
+![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (Dec 29, 2026):** 5 of the 10 Wave 1 lessons are playable and pass the automated checks below. Nothing is marked `verified` yet, and the app is not yet deployed to Amplify (it needs AWS credentials; see [docs/PROGRESS.md](docs/PROGRESS.md)). This README only claims what exists.
+> **Status (30 December 2026).** 10 guided tours and 5 advanced experiments are built and pass every automated check below. None is marked *verified* yet: that happens only after the checks pass on the deployed preview. The redesign is in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3); the production site still serves the earlier version until that PR is merged.
 
-## The problem
+## Why
 
-Most Grade 8–12 students in Pakistan's public schools learn force diagrams, waves and derivatives as text to memorize for a board exam, often in schools without a working lab. A formula on paper can't be poked, so misconceptions survive ("at the top of its arc the ball stops", "more slices means more volume").
+Many students meet forces and motion as words and formulas to memorise, often without a lab to try anything in. The ideas never get a chance to make sense, so the classic mix-ups survive: "moving things need a force to keep moving", "a heavier pendulum swings faster", "the ball is thrown outward when the string is cut".
 
-## What a lesson looks like
+Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, and needs no account.
 
-Every lesson runs the same six steps:
+## How a guided tour works
 
-1. **Hook**: a real mystery or an already broken simulation.
-2. **Predict**: commit to an answer first, then see how other learners voted.
-3. **Play**: 1–3 controls that visibly change forces, paths or shapes.
-4. **Explain**: a KaTeX equation whose symbols are sliders, plus the plain-English idea and on-screen model limits.
-5. **Challenge**: reach a target and hold it for 0.8 s (sweeping past doesn't count), with two tiers of hints. Share the exact setup, broken settings included, as a link.
-6. **Check**: three questions; every wrong option explains the specific misconception and can replay it in the scene.
+Every tour has the same seven parts, so students always know where they are:
 
-## Coverage (honest)
+1. **What is it?** An everyday example and the idea in one sentence.
+2. **See it happen.** The animation runs; each sentence lights up as its moment plays.
+3. **How it works.** 3 to 6 small steps, one idea each, each saying *why*. At least one step tackles a common mix-up.
+4. **The rule.** The law in words first, then the formula. Tap a symbol to light up what it stands for in the scene.
+5. **Where you see it.** Two or three real-world examples.
+6. **Now you try.** 1 to 3 controls and one suggestion ("Make the string four times longer. What happens to the period?").
+7. **Recap.** Three takeaways and an optional quick check that explains its answer.
 
-Generated from [`content/coverage.json`](content/coverage.json); the test in `content/coverage.test.ts` fails if it disagrees with the lesson files.
+Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) work in every step. Arrows keep one colour everywhere: **red for force, blue for velocity, green for acceleration, purple for momentum**. Graphs and free-body diagrams are drawn as flat 2D diagrams, because they explain better that way.
 
-| Status | Count | Meaning |
-|---|---|---|
-| verified | 0 | Passed the full QA gate (including live-URL checks). |
-| built | 5 | Playable; unit + E2E + screenshot checks pass; live deployment pending. |
-| planned | 28 | Wave 1 and Wave 2 concepts with NCP SLO codes, not built yet. |
-| roadmap | 7 | Post-freeze community roadmap. |
+## What exists today
 
-Playable now: Limits via Δt (Class 12 maths), Projectile motion (Class 11 physics), Derivatives: secant to tangent (Class 12 maths), Integration with disks (Class 12 maths), Break it & fix it pendulum (Class 12 physics).
+| Unit | Lessons |
+| --- | --- |
+| 01 Forces | What is a force? · Types of force |
+| 02 Newton's laws | Newton's first law and inertia · Newton's second law, F = ma · Newton's third law |
+| 03 Forces in everyday life | Mass and weight · Friction |
+| 04 Oscillations | The simple pendulum |
+| 05 Motion | Momentum and collisions · Circular motion |
+| 06 Advanced experiments | Limits via Δt · Projectile motion · Derivatives · Integration with disks · Break it & fix it pendulum |
+
+Coverage comes from [`content/coverage.json`](content/coverage.json) (`npm run coverage:table` prints it); `content/coverage.test.ts` fails if it disagrees with the code.
+
+| Status | Guided tours | Advanced experiments | Planned topics |
+| --- | --- | --- | --- |
+| verified | 0 | 0 | – |
+| built | 10 | 5 | – |
+| planned | – | – | 11 |
+
+*built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the same checks also passed on the deployed preview. *planned*: listed under "Coming next" on `/learn`, not built.
+
+## How the science is kept right
+
+- **Every animation is computed from physics, and tested.** Scenes are pure functions of time; the tests read the same frames students see. For example: the pendulum's period is the exact large-swing period (not only T ≈ 2π√(L/g)) and does not depend on mass; total momentum is the same before and after every collision; static friction matches the pull until μ<sub>s</sub>N; air resistance grows until it equals the weight. Details: [`docs/SCIENCE_VERIFICATION.md`](docs/SCIENCE_VERIFICATION.md).
+- **Every lesson cites at least two sources** (OpenStax, NASA, NIST) and lists its simplifications on screen.
+- **Content rules are tests.** Sentences of at most 22 words (average under 14), every new word defined once, no symbols before the rule step, exactly three takeaways, and every arrow a sentence talks about is drawn while that sentence is read.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI[Next.js 16 pages<br/>prerendered] --> Player[Lesson Player]
-    Player --> Sim[src/sim kernels<br/>pure TypeScript]
-    Player --> R3F[3D scene<br/>three + R3F, lazy]
-    Player --> C2D[2D canvas fallback]
-    R3F --> Sim
-    C2D --> Sim
-    Player -- localStorage --> Prog[(guest progress)]
+    Pages[Next.js 16 pages<br/>all prerendered] --> Player[Tour player]
+    Player --> Engine[Tour engine<br/>steps, beats, cues]
+    Engine --> Scenes[Scene frame functions<br/>pure TypeScript]
+    Scenes --> Sim[src/sim kernels]
+    Player --> R2D[2D canvas renderer<br/>draws at once]
+    Player --> R3D[three.js renderer<br/>loads after first tap]
+    R2D --> Scenes
+    R3D --> Scenes
+    Player -- localStorage --> Prog[(progress on this device)]
   end
   subgraph Amplify Gen 3
-    CDN[CDN: static HTML/JS] 
-    API[PostgREST Data API] --> PG[(PostgreSQL 17<br/>RLS on every table)]
-    Auth[Better Auth] --> PG
+    CDN[CDN: static HTML, JS, CSS]
+    API[Data API] --> PG[(PostgreSQL<br/>row level security)]
   end
-  UI -. served by .-> CDN
-  Player -- "HTTP: cast_prediction / prediction_counts<br/>polled every 20 s (no WebSockets in Gen 3)" --> API
-  Player -- "create_shared_challenge / read by code" --> API
-  Player -. optional sign-in .-> Auth
+  Pages -. served by .-> CDN
+  Exp[Advanced experiments] -- "prediction votes, share links" --> API
 ```
 
-- Every page is static (`generateStaticParams`), so a lesson view uses CDN requests, not server compute.
-- `/c/[code]` is one static shell; the code is resolved in the browser through the Data API.
-- three.js loads only on lesson pages (checked by an E2E test on `/explore`, `/map`, `/search`, `/dashboard`, `/about`).
-- The 2D fallback (`?webgl=0`, missing WebGL, or a lost context) uses the same kernels and controls.
-
-### Backend (Amplify PostgreSQL + Better Auth + Data API)
+- **A lesson is data.** A tour (`content/tours/*.ts`) is a list of steps; each step names a scene cue, a camera view, and sentences ("beats") with the time each one starts and what it shows or highlights. A new tour is mostly content.
+- **One scene, two renderers.** A scene (`src/tours/scenes/`) returns a list of primitives (boxes, balls, arrows, springs, labels, graphs) for any moment. The three.js renderer and the 2D canvas renderer draw the same list, so the 2D fallback (`?webgl=0`, no WebGL, or a lost context) shows every step.
+- **Static pages.** Every page is prerendered (`generateStaticParams`), so viewing a lesson uses CDN requests, not server compute. `/explore` and `/map` redirect to `/learn`.
+- **Backend.** The advanced experiments use the Amplify Gen 3 backend for anonymous prediction votes and short share links, behind row level security. Without a backend they fall back to on-device mode.
 
 | Table / function | Who can do what |
-|---|---|
-| `prediction_votes` | Nobody reads rows. `cast_prediction()` validates lesson/option against `lesson_options`, dedupes by a random nonce, and returns counts. |
+| --- | --- |
+| `prediction_votes` | Nobody reads rows. `cast_prediction()` checks the lesson and option, dedupes by a random nonce, and returns counts. |
 | `prediction_counts()` | Anyone reads aggregate counts. |
-| `shared_challenges` | Anyone reads by code. Rows are created only by `create_shared_challenge()`, which checks ≤ 3 numeric params and a ≤ 140-char note without `<>`. |
-| `user_progress`, `challenge_packs` | Owner-only select/insert/update/delete. Every UPDATE policy has a SELECT policy and `WITH CHECK`. |
-| `get_challenge_pack()` | Anyone opens a pack by class code; the owner is never returned. |
+| `shared_challenges` | Anyone reads by code. Rows are created only by `create_shared_challenge()`, which checks at most 3 numbers and a 140-character note. |
+| `user_progress`, `challenge_packs` | Owner-only read and write (tables exist; the sign-in UI is not switched on). |
 
-`npm run test:rls` signs up users A and B and checks, through the Data API, that B can't read, update or delete A's rows and that anon can't read private data. It has **not been run yet**: this sandbox has no Docker for `aws amplifygen3 local run`.
+`npm run test:rls` signs up two users and checks through the Data API that neither can read the other's rows. It has **not been run yet**: this sandbox has no Docker for `aws amplifygen3 local run`.
+
+## Accessibility and performance
+
+- Keyboard control everywhere, visible focus, headings in order, and screen-reader text for every animation (each step has a written description). With reduced motion on, the camera cuts instead of flying, highlights stop pulsing and the landing animation starts paused; every animation has a pause button.
+- The 2D canvas draws the first step immediately; three.js (about 240 KB compressed) loads after the first tap or key press, or after 6 seconds.
+- Mobile Lighthouse, median of three runs on a local production build ([raw JSON](docs/evidence/lighthouse/)):
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/` | 93 | 100 | 100 | 100 |
+| `/learn` | 94 | 100 | 100 | 100 |
+| `/search` | 96 | 100 | 100 | 100 |
+| `/about` | 94 | 100 | 100 | 100 |
+| `/learn/newtons-first-law` | 89 | 100 | 100 | 100 |
+| `/learn/simple-pendulum` | 87 | 100 | 100 | 100 |
+| `/lesson/limits-dt` | 87 | 100 | 100 | 100 |
+| `/lesson/projectile-motion` | 82 | 100 | 100 | 100 |
+
+Screenshots of every tour step on desktop and phone: [`docs/evidence/tours/`](docs/evidence/tours). Site pages: [`docs/evidence/screens/`](docs/evidence/screens).
 
 ## AWS Amplify and the Agent Toolkit
 
-The Amplify skill (`aws-amplify` v3) was installed with `aws agent-toolkit add-skill --skill-name aws-amplify` and used for scaffolding (`aws amplifygen3 local init --type fullstack`), migration and RLS design, and the browser-client setup. Every use is logged with timestamps in [docs/AGENT_TOOLKIT_USAGE.md](docs/AGENT_TOOLKIT_USAGE.md).
+The Amplify skill (`aws-amplify` v3) was installed with the AWS CLI Agent Toolkit and used to scaffold the app (`aws amplifygen3 local init --type fullstack`), design the migrations and row level security, diagnose the failed first production deploy, and plan the pull-request preview deploys. Every use is logged in [`docs/AGENT_TOOLKIT_USAGE.md`](docs/AGENT_TOOLKIT_USAGE.md).
 
 ## Run it locally
 
 ```bash
 npm ci
-npm run build && npm start          # frontend only; votes and share links fall back to on-device mode
-aws amplifygen3 local run           # full stack (needs Docker or Finch, AWS CLI >= 2.43)
+npm run build && npm start     # frontend only; votes and share links fall back to on-device mode
+aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (67 Vitest checks), `npx playwright test` (47 checks, desktop 1440×900 and mobile 390×844), `npm run test:rls` (needs a backend).
-
-## Measured quality (local production build, Lighthouse 12 mobile)
-
-| Page | Perf | A11y | Best practices | SEO |
-|---|---|---|---|---|
-| `/` | 91 | 100 | 100 | 100 |
-| `/explore` | 94 | 100 | 100 | 100 |
-| `/map` | 97 | 100 | 100 | 100 |
-| `/about` | 97 | 100 | 100 | 100 |
-| `/lesson/limits-dt` | 86 | 100 | 96 | 100 |
-| `/lesson/projectile-motion` | 77 | 100 | 96 | 100 |
-
-Raw JSON: [`docs/evidence/lighthouse/`](docs/evidence/lighthouse). Known gap: lesson pages still have a long task of 175–523 ms while three.js initialises under 4× CPU throttling, above the 200 ms target. Screenshots (desktop/mobile × light/dark, plus WebGL-off): [`docs/evidence/screens/`](docs/evidence/screens).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (256 Vitest tests), `npx playwright test` (110 tests on desktop 1440×900 and phone 390×844; 2 are desktop- or phone-only and skip on the other), `npm run test:rls` (needs a backend).
 
 ## Running cost
 
-Basic plan is **$0/month**; it pauses or stops serving instead of billing. Estimate assumes a student opens ~6 pages per month at ~15 CDN requests per page (HTML, JS, CSS, fonts) ≈ 90 requests and ~4 MB, plus ~20 backend calls (votes, polling, shares). Pages are static, so server compute is used only by builds.
-
-| Students / month | CDN requests | Data transfer | Plan that fits |
-|---|---|---|---|
-| 100 | ~9,000 | ~0.4 GB | Basic ($0) |
-| 1,000 | ~90,000 | ~4 GB | Basic ($0) |
-| 10,000 | ~900,000 | ~40 GB | Basic ($0), close to the 1M request cap; Pro Plus ($45) gives 10M |
-
-Builds share the 5 vCPU-hour Basic allowance, so CI runs on GitHub and Amplify deploys happen only at milestones. These are estimates, not measurements; real numbers will come from the Amplify usage page after launch.
+The Amplify Basic plan is **$0 a month**: it stops serving instead of billing. Every page is static, so server compute is used only by builds. A student who opens about 6 lessons a month makes roughly 90 CDN requests (about 4 MB), so 10,000 students a month is about 900,000 requests, close to the Basic plan's 1 million. These are estimates, not measurements.
 
 ## Contributing
 
-Teachers and developers can add a lesson by writing one data file: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Add a guided tour by writing a scene and a content file: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

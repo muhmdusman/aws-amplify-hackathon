@@ -30,7 +30,7 @@ export function SharedChallenge({ lessons, defaults }: { lessons: Lesson[]; defa
     return (
       <main id="main" className="mx-auto max-w-lg px-4 py-16 text-center">
         <h1 className="font-display text-3xl font-extrabold">{t("shared.invalid")}</h1>
-        <Link href="/explore" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-accent-ink">{t("done.explore")}</Link>
+        <Link href="/learn" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-accent-ink">{t("done.explore")}</Link>
       </main>
     );
   return <LessonPlayer lesson={state.lesson} defaults={defaults[state.lesson.id]} nextHref={null} shared={state.preset} />;

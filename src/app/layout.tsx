@@ -22,9 +22,9 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Nodal: see maths and physics come alive", template: "%s · Nodal" },
+  title: { default: "Nodal: understand science by watching it work", template: "%s · Nodal" },
   description:
-    "Free 3D experiments for Grades 8–12 maths, physics, chemistry and biology. The equation is the controller. No sign-up, no ads, no trackers.",
+    "Free guided physics lessons for students aged about 13 to 18. Each one explains an idea step by step while you watch it happen, then lets you change it yourself. No sign-up, no ads, no trackers.",
   applicationName: "Nodal",
 };
 

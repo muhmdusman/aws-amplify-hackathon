@@ -18,7 +18,24 @@
   --grab: #ffd23f;
   --grab-ink: #2a2100;
   --vector-force: #d62f3b;
-  --vector-vel: #0b7fa6;
+  --vector-vel: #0b72a6;
+  --vector-acc: #0c8a4a;
+  --momentum: #7c3aed;
+  --obj-a: #e8833a;
+  --obj-b: #5b6b82;
+  --obj-c: #8a6fb0;
+  --metal: #8f9aa6;
+  --wood: #a8743f;
+  --rope: #6b5b4b;
+  --surf-ice: #cfe9f5;
+  --surf-wood: #d6b48a;
+  --surf-carpet: #b9897a;
+  --surf-rubber: #5d6066;
+  --surf-track: #c7cdd4;
+  --surf-plain: #dde4ea;
+  --surf-moon: #c9c9c2;
+  --surf-mars: #d9a27e;
+  --surf-jupiter: #d8c3a0;
   --field-pos: #d9480f;
   --field-neg: #1c6fd1;
   --exact: #0c8a6a;
@@ -44,6 +61,23 @@
   --grab-ink: #2a2100;
   --vector-force: #ff6b6e;
   --vector-vel: #4cc9f0;
+  --vector-acc: #3ddc84;
+  --momentum: #b794f6;
+  --obj-a: #f29b55;
+  --obj-b: #93a4bd;
+  --obj-c: #b39ddb;
+  --metal: #7f8b97;
+  --wood: #b98552;
+  --rope: #c9b8a6;
+  --surf-ice: #2b5568;
+  --surf-wood: #6b5136;
+  --surf-carpet: #5e4038;
+  --surf-rubber: #3a3d42;
+  --surf-track: #34505c;
+  --surf-plain: #1d3a45;
+  --surf-moon: #4d4d48;
+  --surf-mars: #6e4430;
+  --surf-jupiter: #6a5a44;
   --field-pos: #ff8a4c;
   --field-neg: #5aa9ff;
   --exact: #3ddc97;
@@ -68,6 +102,8 @@
   --color-grab-ink: var(--grab-ink);
   --color-force: var(--vector-force);
   --color-vel: var(--vector-vel);
+  --color-acc: var(--vector-acc);
+  --color-momentum: var(--momentum);
   --color-exact: var(--exact);
   --color-sim: var(--sim);
   --color-success: var(--success);
@@ -203,6 +239,19 @@ input[type="range"].lab-range::-moz-range-thumb {
   font-size: 1.12em;
 }
 
+/* Law cards: symbols linked to the scene. */
+.law-eq [data-sym] {
+  display: inline-block;
+  padding: 0 0.06em;
+  border-radius: 0.25em;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.law-eq [data-sym].sym-active {
+  background: var(--grab);
+  color: var(--grab-ink);
+  transform: scale(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -212,4 +261,28 @@ input[type="range"].lab-range::-moz-range-thumb {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Lesson card illustrations: small, slow loops. Off under reduced motion (rule above). */
+.lesson-art g {
+  transform-box: view-box;
+}
+@keyframes art-slide { 0%, 15% { transform: translateX(-18px); } 70%, 100% { transform: translateX(22px); } }
+@keyframes art-glide { 0% { transform: translateX(0); } 100% { transform: translateX(80px); } }
+@keyframes art-accel { 0% { transform: translateX(0); } 100% { transform: translateX(78px); animation-timing-function: ease-in; } }
+@keyframes art-apart-l { 0%, 25% { transform: translateX(0); } 100% { transform: translateX(-22px); } }
+@keyframes art-apart-r { 0%, 25% { transform: translateX(0); } 100% { transform: translateX(22px); } }
+@keyframes art-swing { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
+@keyframes art-hit { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(38px); } }
+@keyframes art-orbit { to { transform: rotate(-360deg); } }
+.art-slide { animation: art-slide 2.8s ease-in-out infinite alternate; }
+.art-glide { animation: art-glide 3.2s linear infinite; }
+.art-accel { animation: art-accel 2.6s cubic-bezier(0.5, 0, 1, 1) infinite; }
+.art-apart-l { animation: art-apart-l 2.4s ease-out infinite; }
+.art-apart-r { animation: art-apart-r 2.4s ease-out infinite; }
+.art-swing { animation: art-swing 2.2s ease-in-out infinite; }
+.art-hit { animation: art-hit 2.4s linear infinite; }
+.art-orbit { animation: art-orbit 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lesson-art * { animation: none !important; }
 }

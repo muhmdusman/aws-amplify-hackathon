@@ -69,7 +69,7 @@ export function LessonPlayer({
   const panel = (
     <>
       <Stepper current={step} onGo={go} unlocked={unlocked} />
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-3" id="lesson-panel">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-3 text-[16px] leading-relaxed lg:px-5" id="lesson-panel">
         {shared && step === "challenge" && (
           <div className="mb-3 rounded-lg border border-grab bg-grab/20 p-3">
             <p className="font-display text-lg font-extrabold">{t("shared.banner")}</p>
@@ -97,6 +97,16 @@ export function LessonPlayer({
         {step === "explain" && <ExplainStep lesson={lesson} onNext={() => go("challenge")} />}
         {step === "challenge" && <ChallengeStep key={shared ? "shared" : "own"} lesson={lesson} applyPreset={!shared} onNext={() => go("check")} />}
         {step === "check" && <CheckStep lesson={lesson} nextHref={nextHref} />}
+        <section className="mt-6 border-t border-line pt-3" aria-label={t("simplifications")}>
+          <h2 className="text-sm font-semibold text-ink-2">{t("simplifications")}</h2>
+          <ul className="mt-1 flex flex-wrap gap-1">
+            {lesson.simplifications.map((s) => (
+              <li key={s} className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-2">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );
@@ -109,19 +119,10 @@ export function LessonPlayer({
         className="relative flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden lg:flex-row"
       >
         <section className="relative min-h-0 flex-1 touch-none" aria-label={`${lesson.title}: interactive scene`}>
-          <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2">
-            <Link href="/explore" className="rounded-md bg-glass px-2 py-1 text-sm shadow-lab">
-              <svg viewBox="0 0 16 16" className="me-1 inline h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-              {t("nav.explore")}
-            </Link>
-            <ul className="flex flex-wrap gap-1" aria-label={t("simplifications")}>
-              {lesson.simplifications.map((s) => (
-                <li key={s} className="rounded-full border border-line bg-glass px-2 py-0.5 text-xs text-ink-2">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Link href="/learn#unit-advanced" className="absolute start-3 top-3 z-10 rounded-md bg-glass px-2 py-1 text-sm shadow-lab">
+            <svg viewBox="0 0 16 16" className="me-1 inline h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+            All lessons
+          </Link>
           <SceneHost lesson={lesson} />
           {showEquationOverlay && (
             <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-10 mx-auto hidden max-w-2xl lg:block">
@@ -131,17 +132,17 @@ export function LessonPlayer({
         </section>
 
         <aside
-          className={`relative z-20 flex flex-col border-line bg-surface shadow-lab max-lg:rounded-t-2xl max-lg:border-t lg:w-[420px] lg:border-s ${
+          className={`relative z-20 flex flex-col border-line bg-surface shadow-lab max-lg:rounded-t-2xl max-lg:border-t lg:w-[460px] lg:border-s ${
             sheetOpen ? "max-lg:h-[35dvh]" : "max-lg:h-14"
           }`}
           aria-label="Lesson steps panel"
         >
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
             <div className="min-w-0">
-              <h1 className="truncate font-display text-base font-extrabold lg:text-lg">{lesson.title}</h1>
               <p className="text-xs text-ink-2">
-                Grade {lesson.gradeBand} · {lesson.subject.replace("-", " ")}
+                Advanced experiment · Grade {lesson.gradeBand} {lesson.subject.replace("-", " ")}
               </p>
+              <h1 className="font-display text-lg font-extrabold leading-tight lg:text-xl">{lesson.title}</h1>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <ShareButton lesson={lesson} />

@@ -6,6 +6,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { t } from "@/lib/i18n";
 import { useLessonStore } from "@/lessons/store";
@@ -23,6 +24,31 @@ export interface StageProps {
   label: string;
 }
 
+/**
+ * Lesson cameras were authored for a wide desktop canvas (aspect ≈ 1.3).
+ * On narrower canvases, move the camera back along the same direction so
+ * the same width stays in view and the subject stays centred.
+ */
+function fitDistance(position: V3, target: V3, aspect: number, fovDeg: number): V3 {
+  const REF = 1.3;
+  const half = (fovDeg * Math.PI) / 360;
+  const k = aspect >= REF ? 1 : Math.tan(Math.atan(Math.tan(half) * REF)) / Math.tan(Math.atan(Math.tan(half) * aspect));
+  return [target[0] + (position[0] - target[0]) * k, target[1] + (position[1] - target[1]) * k, target[2] + (position[2] - target[2]) * k];
+}
+
+function CameraFit({ target, position }: { target: V3; position: V3 }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  useEffect(() => {
+    camera.position.set(...fitDistance(position, target, size.width / Math.max(1, size.height), camera.fov));
+    controls?.target.set(...target);
+    controls?.update();
+    camera.lookAt(...target);
+  }, [camera, controls, size.width, size.height, position, target]);
+  return null;
+}
+
 function CameraReset({ target, position }: { target: V3; position: V3 }) {
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const camera = useThree((s) => s.camera);
@@ -30,7 +56,8 @@ function CameraReset({ target, position }: { target: V3; position: V3 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "r" || e.key === "R") && !(e.target as HTMLElement).closest("input, textarea, [contenteditable]")) {
-        camera.position.set(...position);
+        const c = camera as THREE.PerspectiveCamera;
+        camera.position.set(...fitDistance(position, target, c.aspect, c.fov));
         controls?.target.set(...target);
         controls?.update();
         invalidate();
@@ -88,6 +115,7 @@ export function Stage({ camera, children, onContextLost, orbit = true, touchActi
           minDistance={1}
           maxDistance={120}
         />
+        <CameraFit target={camera.target} position={camera.position} />
         <CameraReset target={camera.target} position={camera.position} />
         {children}
       </Canvas>

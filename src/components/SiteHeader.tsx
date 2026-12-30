@@ -4,8 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { NodalMark } from "./NodalMark";
 
 const NAV = [
-  { href: "/explore", label: t("nav.explore") },
-  { href: "/map", label: t("nav.map") },
+  { href: "/learn", label: "Lessons" },
   { href: "/dashboard", label: t("nav.dashboard") },
   { href: "/about", label: t("nav.about") },
 ] as const;
@@ -23,7 +22,7 @@ export function SiteHeader() {
             <Link
               key={n.href}
               href={n.href}
-              className="hidden rounded-md px-3 py-2 text-ink-2 hover:bg-surface-2 hover:text-ink md:inline-block"
+              className={`rounded-md px-3 py-2 text-ink-2 hover:bg-surface-2 hover:text-ink ${n.href === "/learn" ? "inline-block font-semibold text-ink" : "hidden md:inline-block"}`}
             >
               {n.label}
             </Link>

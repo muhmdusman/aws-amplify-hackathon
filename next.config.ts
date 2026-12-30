@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
       process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? "",
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/explore", destination: "/learn", permanent: true },
+      { source: "/map", destination: "/learn#coming-next", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -60,7 +66,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
         ],
       },
