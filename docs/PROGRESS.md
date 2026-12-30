@@ -2,6 +2,22 @@
 
 Read this file, `PLAN.md` and `DECISIONS.md` at the start of every session.
 
+## Daily status — 2026-12-30 (session 3: after the redesign merge, PR #4)
+
+### DONE
+- Branch `feat/platform-next`, [PR #4](https://github.com/muhmdusman/aws-amplify-hackathon/pull/4), preview `https://pr-4-ls3e--nodal.amplify.app`.
+- Docs: CONTRIBUTING, SCIENCE_VERIFICATION, decisions D-14 to D-26.
+- Fixes: try-step sliders have accessible names; the momentum picture stops at the end of the track.
+- Challenges on every "Now you try" step, ticked off from the live readings and saved on the device.
+- Read aloud (browser speech, the animation waits for each sentence) and links to a single step (`?step=<id>`).
+- The 10 tours were checked on the preview and marked *verified* (D-26, `docs/evidence/preview/`).
+- **New tour: Springs and stretching** (lesson 8, Hooke's law): pull and let go, hang a mass, why it stops, twice the pull, stiff and soft, the graph, F = kx, the end of the straight line, uses, try (2 challenges), recap. Verified on the preview at `833330e`.
+- 3D springs are drawn as round wire that keeps its thickness when stretched (they looked like a stack of coins in Mass and weight).
+
+### METRICS
+- Vitest 293 passing; Playwright 120 tests, 117 passing and 3 skipped, both locally and against the preview.
+- Preview screenshots: springs, mass and weight and third law, 60 shots with 3D and 22 without WebGL, 0 console errors.
+
 ## Daily status — 2026-12-30 (session 2: the guided-tour redesign)
 
 ### DONE

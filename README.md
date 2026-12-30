@@ -8,7 +8,7 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** All 10 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
+> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
 
 ## Why
 
@@ -37,7 +37,7 @@ Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) wor
 | 01 Forces | What is a force? · Types of force |
 | 02 Newton's laws | Newton's first law and inertia · Newton's second law, F = ma · Newton's third law |
 | 03 Forces in everyday life | Mass and weight · Friction |
-| 04 Oscillations | The simple pendulum |
+| 04 Oscillations | Springs and stretching · The simple pendulum |
 | 05 Motion | Momentum and collisions · Circular motion |
 | 06 Advanced experiments | Limits via Δt · Projectile motion · Derivatives · Integration with disks · Break it & fix it pendulum |
 
@@ -45,15 +45,15 @@ Coverage comes from [`content/coverage.json`](content/coverage.json) (`npm run c
 
 | Status | Guided tours | Advanced experiments | Planned topics |
 | --- | --- | --- | --- |
-| verified | 10 | 0 | – |
+| verified | 11 | 0 | – |
 | built | 0 | 5 | – |
-| planned | – | – | 11 |
+| planned | – | – | 10 |
 
 *built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the end-to-end tests and every-step screenshots also passed on a deployed preview with no console errors. *planned*: listed under "Coming next" on `/learn`, not built.
 
 ## How the science is kept right
 
-- **Every animation is computed from physics, and tested.** Scenes are pure functions of time; the tests read the same frames students see. For example: the pendulum's period is the exact large-swing period (not only T ≈ 2π√(L/g)) and does not depend on mass; total momentum is the same before and after every collision; static friction matches the pull until μ<sub>s</sub>N; air resistance grows until it equals the weight. Details: [`docs/SCIENCE_VERIFICATION.md`](docs/SCIENCE_VERIFICATION.md).
+- **Every animation is computed from physics, and tested.** Scenes are pure functions of time; the tests read the same frames students see. For example: a hanging spring settles at stretch mg/k (Hooke's law); the pendulum's period is the exact large-swing period (not only T ≈ 2π√(L/g)) and does not depend on mass; total momentum is the same before and after every collision; static friction matches the pull until μ<sub>s</sub>N; air resistance grows until it equals the weight. Details: [`docs/SCIENCE_VERIFICATION.md`](docs/SCIENCE_VERIFICATION.md).
 - **Every lesson cites at least two sources** (OpenStax, NASA, NIST) and lists its simplifications on screen.
 - **Content rules are tests.** Sentences of at most 22 words (average under 14), every new word defined once, no symbols before the rule step, exactly three takeaways, and every arrow a sentence talks about is drawn while that sentence is read.
 
@@ -125,7 +125,7 @@ npm run build && npm start     # frontend only; votes and share links fall back 
 aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (270 Vitest tests), `npx playwright test` (116 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `npm run test:rls` (needs a backend).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (293 Vitest tests), `npx playwright test` (120 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `npm run test:rls` (needs a backend).
 
 ## Running cost
 
