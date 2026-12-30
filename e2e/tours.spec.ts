@@ -149,6 +149,56 @@ test("copy link and read aloud buttons work, and read aloud is remembered", asyn
   await expect(panel(page).getByRole("button", { name: "Read aloud" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("read aloud explains the picture and every card, lighting up what it is reading", async ({ page }) => {
+  // A stand-in voice: records each line and "finishes" it after 0.7 s.
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    class FakeUtterance {
+      text: string;
+      lang = "";
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    let timer = 0;
+    const synth = {
+      speak(u: FakeUtterance) {
+        said.push(u.text);
+        // The picture's description takes longer, so the test can see its caption.
+        timer = window.setTimeout(() => u.onend?.(), u.text.startsWith("In the picture:") ? 2500 : 700);
+      },
+      cancel() {
+        window.clearTimeout(timer);
+      },
+      pause() {},
+      resume() {},
+      getVoices: () => [],
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: synth });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: FakeUtterance });
+  });
+  const t = TOURS.find((x) => x.id === "springs-and-stretching")!;
+  const law = t.steps.find((s) => s.id === "law")!;
+  await page.goto(`/learn/${t.slug}?step=law`);
+  await panel(page).getByRole("button", { name: "Read aloud" }).click();
+  // The sentences, then the rule in words and each symbol; the symbol being explained lights up.
+  await expect(panel(page).locator(".law-eq .sym-active")).toHaveCount(1, { timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" ")), { timeout: 30_000 }).toContain(law.law!.symbols[2].name);
+  const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  expect(said[0]).toContain(law.title);
+  expect(said.some((x) => x.startsWith("In the picture:"))).toBe(true);
+  expect(said.some((x) => x.startsWith("In symbols:") && x.includes(law.law!.spoken.replace(/\.$/, "")))).toBe(true);
+
+  // The first step explains its new word, and shows the picture's description while it is read.
+  await page.goto(`/learn/${t.slug}`);
+  await expect(panel(page).getByRole("button", { name: "Read aloud" })).toHaveAttribute("aria-pressed", "true"); // remembered
+  await expect(page.getByTestId("picture-caption")).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(" ")), { timeout: 30_000 }).toContain(`New word: ${t.steps[0].terms[0].word}`);
+});
+
 test("2D fallback without WebGL draws every step", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/learn/newtons-first-law?webgl=0");

@@ -11,6 +11,7 @@ import { cueTime, isVisible } from "../engine";
 import { beatTimes, SECTIONS, UNITS, type Section, type Tour, type TourStep } from "../schema";
 import { getScene } from "../scenes";
 import { createStageStore, StageContext, useReducedMotionSync, useStage, useStageApi, useStageClock, type StageStore } from "../stage";
+import { EN_PHRASES, explainLines, type NarrationPhrases, type Part } from "../narration";
 import { LawCard } from "./LawCard";
 
 export const SECTION_LABEL: Record<Section, string> = {
@@ -82,7 +83,10 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
   }, [index, step.id]);
 
   const [readAloud, setReadAloud] = useReadAloud();
-  useNarration(step, beat, times, readAloud);
+  const [speaking, setSpeaking] = useState<Part | null>(null);
+  useNarration(step, beat, times, readAloud, EN_PHRASES, setSpeaking);
+  // While a symbol is explained aloud, it lights up in the formula and the scene, as if tapped.
+  const shownSymbol = speaking?.startsWith("symbol-") ? Number(speaking.slice(7)) : symbol;
 
   // Step change: reset the stage for this step.
   useEffect(() => {
@@ -100,12 +104,12 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
   // What is shown and highlighted follows the current sentence (beat).
   useEffect(() => {
     const show = [...step.show, ...step.beats.slice(0, beat + 1).flatMap((b) => b.show ?? [])];
-    const sym = symbol !== null ? step.law?.symbols[symbol] : undefined;
+    const sym = shownSymbol !== null ? step.law?.symbols[shownSymbol] : undefined;
     const highlight = sym ? sym.highlight : (step.beats[beat]?.highlight ?? step.highlight ?? []);
     api.getState().set({ show: sym ? [...show, ...sym.highlight] : show, highlight });
     const v = step.beats[beat]?.view;
     if (v) api.getState().set({ view: v, epoch: api.getState().epoch + 1 });
-  }, [api, step, beat, symbol]);
+  }, [api, step, beat, shownSymbol]);
 
   const go = useCallback(
     (i: number) => {
@@ -144,6 +148,12 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
       <section className="relative min-h-0 bg-bg lg:col-start-1 lg:row-start-1" aria-label="Animation">
         {/* The 2D canvas draws at once; three.js loads after the first tap or key press, or 6 s, so a phone stays responsive while the page starts. */}
         <SceneView label={step.alt} defer="interaction" />
+        {/* While "Read aloud" describes the picture, the description is shown too. */}
+        {speaking === "picture" && (
+          <p className="pointer-events-none absolute inset-x-3 bottom-3 mx-auto max-w-xl rounded-xl bg-ink/85 px-3 py-2 text-center text-[15px] text-bg" aria-hidden="true" data-testid="picture-caption">
+            {step.alt}
+          </p>
+        )}
       </section>
 
       <Toolbar onReplay={replay} />
@@ -174,7 +184,7 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
             </h2>
           </div>
           <Beats step={step} current={beat} times={times} />
-          <StepExtras tour={tour} step={step} symbol={symbol} onSymbol={setSymbol} tryParams={tryParams} onTryParams={setTryParams} next={next} />
+          <StepExtras tour={tour} step={step} symbol={shownSymbol} onSymbol={setSymbol} tryParams={tryParams} onTryParams={setTryParams} next={next} speaking={speaking} />
         </div>
 
         <nav className="flex items-center gap-2 border-t border-line px-4 py-3 lg:px-5" aria-label="Step navigation">
@@ -252,7 +262,7 @@ function useReadAloud(): [boolean, (on: boolean) => void] {
  * read, the animation waits at the start of the next one, so words and
  * pictures stay in step at any reading speed.
  */
-function useNarration(step: TourStep, beat: number, times: number[], on: boolean) {
+function useNarration(step: TourStep, beat: number, times: number[], on: boolean, phrases: NarrationPhrases, onPart: (p: Part | null) => void) {
   const api = useStageApi();
   const playing = useStage((s) => s.playing);
   useEffect(() => {
@@ -264,26 +274,58 @@ function useNarration(step: TourStep, beat: number, times: number[], on: boolean
     synth.cancel();
     const text = beat === 0 ? `${step.title}. ${step.beats[0].text}` : step.beats[beat]?.text;
     if (!text) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = document.documentElement.lang || "en";
+    // After the last sentence, explain what the picture shows and what each card means.
+    const queue: { text: string; part: Part | null }[] = [{ text, part: null }, ...(beat === step.beats.length - 1 ? explainLines(step, phrases) : [])];
     const hold = times[beat + 1] ?? null;
     api.getState().set({ holdAt: hold });
     const release = () => {
       if (api.getState().holdAt === hold) api.getState().set({ holdAt: null });
     };
-    u.onend = release;
-    u.onerror = release;
-    synth.speak(u);
-    // Some devices have no voice and never fire onend: never wait longer than a slow reader would.
-    const safety = window.setTimeout(release, 2000 + text.split(/\s+/).length * 600);
+    let i = 0;
+    let stopped = false;
+    let current: SpeechSynthesisUtterance | null = null;
+    let safety = 0;
+    const speakItem = () => {
+      if (stopped) return;
+      if (i >= queue.length) {
+        onPart(null);
+        return;
+      }
+      const first = i === 0;
+      const item = queue[i++];
+      let finished = false;
+      const done = () => {
+        if (finished || stopped) return;
+        finished = true;
+        window.clearTimeout(safety);
+        if (first) release(); // the sentence is done: the animation may go on
+        speakItem();
+      };
+      const u = new SpeechSynthesisUtterance(item.text);
+      u.lang = document.documentElement.lang || "en";
+      u.onend = done;
+      u.onerror = done;
+      current = u;
+      onPart(item.part);
+      synth.speak(u);
+      // Some devices have no voice and never fire onend: never wait longer than a slow reader would
+      // (and not at all while paused).
+      const wait = () => (api.getState().playing ? done() : (safety = window.setTimeout(wait, 1000)));
+      safety = window.setTimeout(wait, 2000 + item.text.split(/\s+/).length * 600);
+    };
+    speakItem();
     return () => {
+      stopped = true;
       window.clearTimeout(safety);
-      u.onend = null;
-      u.onerror = null;
+      if (current) {
+        current.onend = null;
+        current.onerror = null;
+      }
       synth.cancel();
       api.getState().set({ holdAt: null });
+      onPart(null);
     };
-  }, [api, on, step, beat, times]);
+  }, [api, on, step, beat, times, phrases, onPart]);
   // Pause and Play also pause and resume the voice.
   useEffect(() => {
     if (!on || !canSpeak()) return;
@@ -423,6 +465,7 @@ function StepExtras({
   tryParams,
   onTryParams,
   next,
+  speaking,
 }: {
   tour: Tour;
   step: TourStep;
@@ -431,13 +474,22 @@ function StepExtras({
   tryParams: Record<string, number> | null;
   onTryParams: (p: Record<string, number>) => void;
   next: Nav | null;
+  speaking: Part | null;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  // The card being read aloud is outlined and kept in view.
+  const mark = (part: string, prefix = false) => ((prefix ? speaking?.startsWith(part) : speaking === part) ? " ring-2 ring-grab ring-offset-2 ring-offset-surface" : "");
+  useEffect(() => {
+    if (!speaking || speaking === "picture") return;
+    const key = speaking.startsWith("goal-") ? "goals" : speaking.startsWith("symbol-") ? "law" : speaking;
+    box.current?.querySelector(`[data-part="${key}"]`)?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [speaking]);
   return (
-    <div className="mt-4 flex flex-col gap-3">
+    <div ref={box} className="mt-4 flex flex-col gap-3">
       {step.terms.length > 0 && (
         <dl className="flex flex-col gap-2">
-          {step.terms.map((t) => (
-            <div key={t.word} className="rounded-xl bg-surface-2 px-3 py-2">
+          {step.terms.map((t, i) => (
+            <div key={t.word} data-part={`term-${i}`} className={`rounded-xl bg-surface-2 px-3 py-2${mark(`term-${i}`)}`}>
               <dt className="text-sm font-semibold text-accent">New word: {t.word}</dt>
               <dd className="text-[15px]">{t.meaning}</dd>
             </div>
@@ -445,13 +497,13 @@ function StepExtras({
         </dl>
       )}
       {step.example && (
-        <p className="rounded-xl border border-line px-3 py-2 text-[15px]">
+        <p data-part="example" className={`rounded-xl border border-line px-3 py-2 text-[15px]${mark("example")}`}>
           <span className="font-semibold">Everyday example. </span>
           {step.example}
         </p>
       )}
       {step.misconception && (
-        <div className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-[15px]" role="note" aria-label="Common mix-up">
+        <div data-part="mixup" className={`rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-[15px]${mark("mixup")}`} role="note" aria-label="Common mix-up">
           <p className="font-semibold">Common mix-up</p>
           {/* SVG marks, not ✗/✓ characters: some phone fonts lack those glyphs. */}
           <p className="mt-1 flex gap-2">
@@ -474,24 +526,36 @@ function StepExtras({
           </p>
         </div>
       )}
-      {step.law && <LawCard law={step.law} active={symbol} onHover={onSymbol} />}
+      {step.law && (
+        <div data-part="law" className={`rounded-2xl${mark("law")}`}>
+          <LawCard law={step.law} active={symbol} onHover={onSymbol} />
+        </div>
+      )}
       {step.examples && (
         <ul className="grid gap-2">
-          {step.examples.map((e) => (
-            <li key={e.title} className="rounded-xl border border-line px-3 py-2">
+          {step.examples.map((e, i) => (
+            <li key={e.title} data-part={`ex-${i}`} className={`rounded-xl border border-line px-3 py-2${mark(`ex-${i}`)}`}>
               <p className="font-semibold">{e.title}</p>
               <p className="text-[15px] text-ink-2">{e.text}</p>
             </li>
           ))}
         </ul>
       )}
-      {step.section === "try" && step.controls && <TryControls step={step} tryParams={tryParams} onTryParams={onTryParams} />}
-      {step.section === "try" && step.goals && step.goals.length > 0 && <Challenges tourId={tour.id} goals={step.goals} />}
+      {step.section === "try" && step.controls && (
+        <div data-part="try" className={`rounded-2xl${mark("try")}`}>
+          <TryControls step={step} tryParams={tryParams} onTryParams={onTryParams} />
+        </div>
+      )}
+      {step.section === "try" && step.goals && step.goals.length > 0 && (
+        <div data-part="goals" className={`rounded-2xl${mark("goal-", true)}`}>
+          <Challenges tourId={tour.id} goals={step.goals} />
+        </div>
+      )}
       {step.readouts.length > 0 && <Readouts ids={step.readouts} />}
       {step.takeaways && (
         <ol className="flex flex-col gap-2" aria-label="Takeaways">
           {step.takeaways.map((k, i) => (
-            <li key={k} className="flex gap-3 rounded-xl bg-surface-2 px-3 py-2 text-[16px]">
+            <li key={k} data-part={`take-${i}`} className={`flex gap-3 rounded-xl bg-surface-2 px-3 py-2 text-[16px]${mark(`take-${i}`)}`}>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent font-bold text-accent-ink" dir="ltr">
                 {i + 1}
               </span>
@@ -500,7 +564,11 @@ function StepExtras({
           ))}
         </ol>
       )}
-      {step.quiz && <Quiz quiz={step.quiz} />}
+      {step.quiz && (
+        <div data-part="quiz" className={`rounded-2xl${mark("quiz")}`}>
+          <Quiz quiz={step.quiz} />
+        </div>
+      )}
       {step.section === "recap" && (
         <details className="rounded-xl border border-line px-3 py-2 text-[15px]">
           <summary className="cursor-pointer font-semibold">Sources and simplifications</summary>
