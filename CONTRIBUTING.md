@@ -1,34 +1,45 @@
 # Contributing to Nodal
 
-## Add a Grade 8–12 lesson in about 15 minutes
+Nodal's lessons are guided tours: short explanations a student watches step by step, then plays with. A new tour is mostly content plus one small scene. You need Node.js 22.12 or later and `npm ci`.
 
-You need Node.js 22.12+ and `npm ci`.
+## Add a guided tour
 
-1. **Pick a concept** from `content/coverage.json` with status `planned`, and its NCP 2022-23 SLO code. Find the SLO in the official PDF (links in `docs/CURRICULUM_SOURCES.md`) and note the page number.
-2. **Write the model** in `src/lessons/models.ts`: a pure function from control values to outputs. Put new maths or physics in `src/sim/` (no React or three.js imports) and add a Vitest test that compares it with a closed-form answer.
-3. **Write the lesson file** `content/lessons/<id>.ts`, typed `LessonInput`. Copy an existing lesson as a template. Rules the schema enforces:
-   - 1–3 controls; every range control is bound in the equation with `\bind{token}{symbol}`.
-   - 3–4 predict options, exactly 3 check questions, and misconception feedback for **every** wrong option.
-   - At least 2 `sources` with URLs, and at least one `curriculumRefs` entry with an SLO code.
-   - 1–4 short `simplifications` shown on screen.
-   - `status: "built"`. Only maintainers set `verified`, after the QA gate.
-4. **Register it** in `src/lessons/registry.ts` and pick a scene: reuse an engine in `src/scenes/` or add one (3D in `src/scenes/<scene>/`, 2D fallback in `src/scenes/fallback2d.tsx`, both entries in `src/scenes/registry.tsx`).
-5. **Update** `content/coverage.json` (set `lessonId` and `status`), add the predict options to a new migration's `lesson_options` insert, and add a `SOLVED` preset to `e2e/lessons.spec.ts`.
-6. **Prove every hint is true**: add a case to the "challenge hints are true" block in `src/lessons/__tests__/lessons.test.ts`.
-7. Run `npm run typecheck && npm run lint && npm test && npm run build && npx playwright test`.
+1. **Pick a topic** from `content/coverage.json` with `"status": "planned"` (they are listed under "Coming next" on `/learn`).
+2. **Put new physics in `src/sim/`** as pure functions (no React or three.js imports), with a Vitest test against a known answer: a closed form, a textbook value, or a conserved quantity.
+3. **Write the scene** in `src/tours/scenes/<name>.ts` and add it to `src/tours/scenes/index.ts`. A scene is a `SceneDef`:
+   - `frame(t, params, cue)` returns the primitives to draw at time `t` (boxes, balls, rods, springs, arrows, labels, bars, graphs) and the numbers for the readouts. It must be pure: the same inputs give the same frame.
+   - Each **cue** is one animation (for example `pull`, `graph`, `try`) with a `duration` and a `hold` before it loops. Within a cue, every frame has the same primitives in the same order (only their numbers change); the tests check this.
+   - Use the helpers in `src/tours/scenes/kit.ts`. Arrows take a tone, and the tone is the meaning: `force` red, `velocity` blue, `accel` green, `momentum` purple. Never use those colours for anything else.
+   - Tag primitives (`tags: ["weight", "lane-ice"]`) so steps can show or highlight them by name.
+4. **Write the tour** in `content/tours/<slug>.ts`, typed `TourInput`, and add it to `content/tours/index.ts`. Copy an existing tour as a template. The schema and the content tests enforce:
+   - The seven sections in order: one `what` (with an everyday `example`), one `see`, 3 to 6 `how`, 1 or 2 `law` (the first one has the `law` card), one `where` (2 or 3 `examples`), one `try` (1 to 3 `controls` and a `suggestion`), one `recap` (exactly 3 `takeaways`, `quiz` optional).
+   - At least one step with a `misconception` (`wrong` and `right`).
+   - Sentences of at most 22 words, averaging under 14. Every new word goes in the step's `terms` once, the first time it is used.
+   - No symbols or equations before the first `law` step: say it in words first.
+   - Each beat's `at` time matches the animation: anything a beat `highlight`s must be drawn for the whole time that beat is on screen, and anything a beat `show`s must not be dimmed.
+   - At least 2 `sources` with URLs and what each was used for, and 1 to 4 short `simplifications` (shown on the recap step).
+   - `status: "built"`. Only set `verified` after the checks below pass on a deployed preview.
+5. **Use a 2D diagram when it explains better.** Graphs and free-body diagrams go in steps with `stage: "diagram"`; the 2D renderer sizes them to the screen.
+6. **Add it to the catalogue and coverage**: an `illustration` key with a drawing in `src/components/catalog/LessonArt.tsx`, and an entry in `content/coverage.json` with `"kind": "tour"`, the same `status` and `"lessonId"`. `content/coverage.test.ts` fails if they disagree.
+7. **Test the physics through the scene** in `src/tours/__tests__/`: read `scene.frame(...)` and check the numbers students will see (readouts, arrow lengths, positions).
+8. **Check it like a student.** Run `npm run typecheck && npm run lint && npm test && npm run build && npx playwright test`, then `node scripts/shoot-tours.mjs http://localhost:3100 /tmp/shots <slug>` with `npm start` running, and read every step on the phone screenshots as someone seeing it for the first time.
 
 ## Science rules
 
-- Use g = 9.80665 m/s² in code; show "9.81" in text and say which value a question uses.
-- Every formula, constant and unit must match at least two authoritative sources (OpenStax, NIST, MIT OCW, Paul's Online Math Notes, the NCP/FBISE textbook). Record them in `docs/SCIENCE_VERIFICATION.md`.
-- Never hide a model limit. If the scene is not to scale, say so.
+- Check every formula, constant and number against at least two reliable sources (OpenStax, NASA, NIST and similar) and record it in `docs/SCIENCE_VERIFICATION.md`.
+- Never hide a simplification. If something is not to scale, or a value is typical rather than measured, say so in `simplifications`.
+- If a rule only holds approximately (the pendulum's T ≈ 2π√(L/g) is only for small swings), the lesson says when it fails.
 
-## Commits and PRs
+## Advanced experiments
 
-- Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `perf:`), small and atomic.
-- Open PRs against `main`. CI must be green.
-- Student-facing text: plain English, short sentences, no jargon without explanation. Keep numbers and formulas inside `dir="ltr"` so Urdu can be added.
+The five original lessons in `content/lessons/` use the older six-step player (`src/components/lesson/`). They are kept as advanced experiments. New lessons should be guided tours.
+
+## Commits and pull requests
+
+- Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `perf:`, `chore:`), small and focused.
+- Open pull requests against `main`. CI must pass, and each pull request gets an Amplify preview deployment to check on a phone.
+- Student-facing text: plain English, short sentences, every new word explained.
 
 ## Privacy
 
-Never add analytics, trackers, ad scripts or third-party requests. Never store personal data for guests.
+Never add analytics, trackers, ads or third-party requests. Never store personal data for guests; progress stays in the browser.

@@ -10,6 +10,7 @@ import { getScene } from "../scenes";
 import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
 import { readColors, type Colors } from "./colors";
+import { wireRadius } from "./helix";
 import { labelPriority, placeLabels } from "./labels";
 
 interface Cam {
@@ -216,7 +217,8 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
         const ny = dx / len;
         const amp = Math.max(4, (p.r ?? 0.05) * cam.scale);
         ctx.strokeStyle = tone;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = Math.min(4, Math.max(2, wireRadius(p.r ?? 0.05, p.wire) * 2 * cam.scale));
+        ctx.lineJoin = "round";
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         for (let i = 1; i < n; i++) {

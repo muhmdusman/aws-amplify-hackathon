@@ -107,6 +107,31 @@ describe.each(TOURS.map((t) => [t.id, t] as const))("tour %s", (_id, tour) => {
     expect(problems).toEqual([]);
   });
 
+  it("has try challenges that start unmet and that some setting of the controls can meet", () => {
+    const step = tour.steps.find((s) => s.section === "try")!;
+    expect(step.goals?.length ?? 0, "every tour has challenges").toBeGreaterThanOrEqual(1);
+    const cue = scene.cues[step.cue];
+    const times = [0.05, 0.5, 1, 2, 3, 4, 6, 9].map((t) => cueTime(t, cue));
+    const met = (g: NonNullable<typeof step.goals>[number], params: Record<string, number>) =>
+      times.some((t) => {
+        const v = scene.frame(t, params, step.cue).readouts?.[g.readout];
+        return v !== undefined && (g.min === undefined || v >= g.min) && (g.max === undefined || v <= g.max);
+      });
+    // Every combination of a few values per control (both ends included).
+    const axes = (step.controls ?? []).map((c) =>
+      c.kind === "choice" ? c.options.map((o) => o.value) : Array.from({ length: 7 }, (_, i) => Math.round((c.min + ((c.max - c.min) * i) / 6) / c.step) * c.step),
+    );
+    const combos = axes.reduce<number[][]>((acc, vals) => acc.flatMap((a) => vals.map((v) => [...a, v])), [[]]);
+    const start = { ...scene.defaults, ...step.params };
+    for (const g of step.goals ?? []) {
+      expect(scene.readouts[g.readout], `${g.text}: readout ${g.readout}`).toBeDefined();
+      expect(step.readouts, `${g.text}: shows its readout`).toContain(g.readout);
+      expect(met(g, start), `${g.text}: already met at the start`).toBe(false);
+      const ok = combos.some((vals) => met(g, { ...start, ...Object.fromEntries((step.controls ?? []).map((c, i) => [c.id, vals[i]])) }));
+      expect(ok, `${g.text}: no setting of the controls meets it`).toBe(true);
+    }
+  });
+
   it("keeps a stable structure within each cue and finite numbers", () => {
     for (const s of tour.steps) {
       const params = { ...scene.defaults, ...s.params };

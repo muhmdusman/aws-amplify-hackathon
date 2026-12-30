@@ -16,6 +16,8 @@ export const lessonProgressSchema = z.object({
   /** Guided tours: furthest step reached and the number of steps. */
   tourStep: z.number().int().min(0).max(40).optional(),
   tourSteps: z.number().int().min(0).max(40).optional(),
+  /** Guided tours: indexes of the "Now you try" challenges met (never removed). */
+  goalsDone: z.array(z.number().int().min(0).max(5)).max(6).optional(),
 });
 export type LessonProgress = z.infer<typeof lessonProgressSchema>;
 
@@ -40,6 +42,7 @@ export function updateLessonProgress(lessonId: string, patch: LessonProgress): P
   // Never move a tour's progress backwards, and keep the first completion date.
   if (patch.tourStep !== undefined && prev.tourStep !== undefined) patch = { ...patch, tourStep: Math.max(prev.tourStep, patch.tourStep) };
   if (patch.completedAt && prev.completedAt && patch.tourStep !== undefined) patch = { ...patch, completedAt: prev.completedAt };
+  if (patch.goalsDone) patch = { ...patch, goalsDone: [...new Set([...(prev.goalsDone ?? []), ...patch.goalsDone])].sort((a, b) => a - b) };
   all[lessonId] = { ...prev, ...patch };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(all));

@@ -14,7 +14,7 @@ export const typesOfForce: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 8,
-  status: "built",
+  status: "verified",
   scene: "force-types",
   illustration: "types",
   simplifications: ["Stations not to scale", "Air resistance grows with speed squared"],
@@ -213,6 +213,10 @@ export const typesOfForce: TourInput = {
         { kind: "range", id: "m", label: "Load", min: 0.2, max: 2, step: 0.1, unit: "kg", decimals: 1 },
       ],
       suggestion: "Make the parachute bigger. What happens to the top speed?",
+      goals: [
+        { text: "Slow the top speed to under 1 m/s.", readout: "vt", max: 0.999 },
+        { text: "Make the top speed faster than 5 m/s.", readout: "vt", min: 5.001 },
+      ],
     },
     {
       id: "recap",

@@ -1,5 +1,7 @@
 # Curriculum Sources
 
+> **Superseded (30 December 2026).** Nodal no longer maps lessons to a syllabus (see `DECISIONS.md` D-16): lessons are written for any student aged about 13 to 18, and nothing on the site shows these codes. This file is kept as a record of the first version, whose five advanced experiments still carry these references in their data files.
+
 Downloaded and text-searched on 2026-12-29. SLO codes and page numbers in lessons come from these PDFs.
 
 | Document | URL | Pages | Used for |

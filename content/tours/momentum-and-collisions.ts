@@ -7,14 +7,14 @@ const LANES = { target: [0, 0.6, 0] as V3, radius: 4.4, w: 9.2, h: 1.6, depth: 3
 export const momentumAndCollisions: TourInput = {
   id: "momentum-and-collisions",
   slug: "momentum-and-collisions",
-  order: 9,
+  order: 10,
   unit: "motion",
   title: "Momentum and collisions",
   blurb: "Mass in motion. Why a bump passes momentum on, and why the total never changes.",
   grades: ["9", "10", "11"],
   subject: "physics",
   durationMin: 8,
-  status: "built",
+  status: "verified",
   scene: "collisions",
   illustration: "collision",
   simplifications: ["Smooth track: no friction", "Collisions happen instantly"],
@@ -184,6 +184,10 @@ export const momentumAndCollisions: TourInput = {
         },
       ],
       suggestion: "Make cart B much heavier than A. Does A bounce back?",
+      goals: [
+        { text: "Give the carts a total momentum of 8 kg·m/s.", readout: "pBefore", min: 7.999, max: 8.001 },
+        { text: "Keep less than half of the movement energy.", readout: "ke", max: 49.9 },
+      ],
     },
     {
       id: "recap",

@@ -1,32 +1,72 @@
 # Progress
 
-## Daily status — 2026-12-29 (session 1)
+Read this file, `PLAN.md` and `DECISIONS.md` at the start of every session.
+
+## Daily status — 2026-12-30 (session 3: after the redesign merge, PR #4)
 
 ### DONE
-- Phase 0: rules and rubric verified live (`REQUIREMENTS.md`), Amplify Gen 3 limits (`AMPLIFY_NOTES.md`), AWS CLI 2.44.10, `aws-amplify` skill v3 installed and used (`AGENT_TOOLKIT_USAGE.md`), 7 vetted skills reviewed (`SKILLS.md`), Watermelon MCP reached, brand **Nodal** chosen (`DECISIONS.md` D-01).
-- Scaffold: Next.js 16.5.3 (`--no-cache-components`), R3F 9.8.2, KaTeX, Zod 4, `aws amplifygen3 local init --type fullstack`.
-- `src/sim/`: Euler / semi-implicit / RK4, fixed-step accumulator, orbit, projectile (+ linear drag), secant, disk volumes, pendulum, spring.
-- Lesson schema (Zod) + 5 Wave 1 lessons: limits-dt, projectile-motion, derivative-secant, integration-disks, break-it-sandbox. Each: NCP SLO refs with page numbers, 2–4 sources, 3D scene, 2D fallback.
-- Lesson Player (6 steps, live equation with draggable symbols, hold-timed challenge, 2-tier hints, misconception check with "show me in the scene", share links).
-- Screens: `/`, `/explore`, `/map`, `/search` (+ Ctrl/Cmd+K), `/lesson/[slug]`, `/c/[code]`, `/dashboard`, `/about`; light/dark themes.
-- Migrations for votes, share links, progress, packs; RLS test script; CI workflow.
+- Branch `feat/platform-next`, [PR #4](https://github.com/muhmdusman/aws-amplify-hackathon/pull/4), preview `https://pr-4-ls3e--nodal.amplify.app`.
+- Docs: CONTRIBUTING, SCIENCE_VERIFICATION, decisions D-14 to D-26.
+- Fixes: try-step sliders have accessible names; the momentum picture stops at the end of the track.
+- Challenges on every "Now you try" step, ticked off from the live readings and saved on the device.
+- Read aloud (browser speech, the animation waits for each sentence) and links to a single step (`?step=<id>`).
+- The 10 tours were checked on the preview and marked *verified* (D-26, `docs/evidence/preview/`).
+- **New tour: Springs and stretching** (lesson 8, Hooke's law): pull and let go, hang a mass, why it stops, twice the pull, stiff and soft, the graph, F = kx, the end of the straight line, uses, try (2 challenges), recap. Verified on the preview at `833330e`.
+- 3D springs are drawn as round wire that keeps its thickness when stretched (they looked like a stack of coins in Mass and weight).
+- **Offline lessons** (D-27): "Save lessons for offline" on `/learn` stores all 11 tours and the pages around them (about 7 MB) through `public/sw.js`; they open, play in 3D and link to each other with no connection. Unsaved pages show `/offline`. Web app manifest and icons, so Nodal can go on a home screen. If the 3D code can't be downloaded, a lesson keeps its 2D view.
 
-### METRICS
-- Vitest: 67/67 pass. Playwright: 47/47 pass (desktop 1440×900 + mobile 390×844, WebGL-off, reduced motion, tampered links, sheet ≤ 35 vh, no three.js on catalog pages).
-- `tsc` 0 errors, ESLint 0 problems, `next build` all routes static.
-- Lighthouse mobile (local): catalog pages Perf 91–97, A11y 100, BP 100, SEO 100. Lessons Perf 77–86, A11y 100, BP 96, SEO 100.
-- Screenshots: 48 in `docs/evidence/screens/`, 0 console errors or failed requests.
-
-### BLOCKED (needs a human)
-1. **AWS credentials** for `aws amplifygen3 deploy` (preview). Run `aws login` in an environment with AWS CLI ≥ 2.43, then: `aws amplifygen3 app get --app nodal` (check the name is free) and `aws amplifygen3 deploy`. Creates resources on the free Basic plan only.
-2. **Docker or Finch** to run `aws amplifygen3 local run` and `npm run test:rls`, or approval to run `test:rls` against `preview` (creates 2 test users, then deletes them).
-3. **Country eligibility**: confirm in the official Rules tab.
-4. Spot-check the cited NCP pages (see `CURRICULUM_SOURCES.md`).
+### METRICS (preview at `6f631fc`)
+- Vitest 293 passing. Playwright 124 tests: 121 passing, 3 skipped (desktop- or phone-only), locally and against the preview.
+- `node scripts/offline-check.mjs https://pr-4-ls3e--nodal.amplify.app`: 16 pages saved in 1.4 s, every tour opened offline in 3D and stepped forward, 0 problems.
+- Preview screenshots: springs, mass and weight and third law, 60 shots with 3D and 22 without WebGL, 0 console errors.
 
 ### NEXT (in order)
-1. Deploy to preview and run `test:rls` once unblocked; then promote lessons that pass everything to `verified`.
-2. Optional sign-in UI (Better Auth), localStorage → `user_progress` import, Teacher Pack builder (tables exist; UI says "not switched on yet").
-3. Remaining Wave 1: Newton's laws, waves/interference, E&M Lorentz force, atomic structure & bonding, DNA replication.
-4. Lesson-page long task (DECISIONS D-12) and FPS measurement under 4× CPU throttle.
-5. `src/locales/en.json` extraction script for lesson strings (UI strings already in `ui.en.json`).
-6. Submission docs: ARTICLE, VIDEO_SCRIPT, USER_TEST_PLAN, JUDGE_RUBRIC_MAP, SUBMISSION_CHECKLIST.
+1. Submission documents: ARTICLE (500+ words, with the running cost), VIDEO_SCRIPT (under 3 minutes, says #AWSAmplifyCompetition), USER_TEST_PLAN, JUDGE_RUBRIC_MAP, SUBMISSION_CHECKLIST. Rules and rubric: `docs/REQUIREMENTS.md`.
+2. Presenter mode for classrooms (big captions over the scene, clicker keys).
+3. More tours from "Coming next": speed and acceleration graphs, work and energy, waves, gravity and orbits.
+4. Lighthouse again on tour pages (read aloud, challenges and the service worker were added since the last run).
+
+### BLOCKED (needs the owner)
+1. Merging PR #4 deploys production: waiting for the owner's yes.
+2. The production URL (no AWS credentials here) and `npm run test:rls` (no Docker), as before.
+
+## Daily status — 2026-12-30 (session 2: the guided-tour redesign)
+
+### DONE
+- **Direction changed** (owner, D-14, D-16): explain first, then play; guided physics tours for ages 13 to 18; no syllabus tie-in. Findings, the os-visualized study and the plan are in `REDESIGN.md`.
+- **Tour engine** (`src/tours/`): schema, beats with timings, pure scene frames, a three.js renderer and a 2D canvas renderer that draw the same primitives, shared label placement, camera fitting, the player (Back/Next, progress, play/pause, replay, ½× and ¼×, keyboard, law card with tappable symbols, try controls, readouts, quiz, sources and simplifications on the recap).
+- **10 tours**, all `built`: What is a force?, Types of force (with a 2D free-body diagram step), Newton's first, second and third laws, Mass and weight, Friction, The simple pendulum (exact period), Momentum and collisions, Circular motion. Every step reread as a first-time student and rewritten where it could confuse.
+- **Site**: new landing page (Newton's cradle hero), `/learn` index (units, grade and subject filters, search, start path, "Coming next"), search, progress page and About updated; `/explore` and `/map` redirect to `/learn`; the five original lessons are "06 Advanced experiments" with their player fixed.
+- **Merged**: [PR #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3) was merged by the owner at 16:07 UTC, which deploys production.
+
+### METRICS (local production build)
+- `tsc` 0 errors, ESLint 0 problems, `next build`: every page static.
+- Vitest 256 passing. Playwright 110 tests: 108 passing, 2 skipped (desktop- or phone-only), desktop 1440×900 and phone 390×844.
+- Against PR #3's preview (commit `1289db3`): 106 of 108 passing; the 2 failures were the recap-sources test, whose code was not deployed yet. GitHub CI passed on every push.
+- Screenshots: every tour step, desktop and phone (`docs/evidence/tours/`, 272 shots, 0 console errors); site pages and experiments (`docs/evidence/screens/`, 56 shots, 0 errors).
+- Lighthouse mobile, median of 3 (`docs/evidence/lighthouse/`): catalogue pages 93–96, tour pages 87–89, experiments 82–87; accessibility, best practices and SEO 100.
+
+### BLOCKED (needs a human)
+1. **Production URL and a production check.** This sandbox has no AWS credentials, so `aws amplifygen3 app get --app nodal` can't print the production URL. Please share it (Amplify console → nodal → production), and the agent will run the end-to-end suite and every-step screenshots against it.
+2. **`npm run test:rls`** has never run: no Docker here for `aws amplifygen3 local run`. It can run against a preview backend; it creates two test users that need deleting afterwards with `aws amplifygen3 backend user delete` (needs credentials).
+
+### NEXT (in order)
+1. Open the next pull request; check its preview with `E2E_BASE_URL=<preview> npx playwright test` and `node scripts/shoot-tours.mjs <preview> /tmp/shots <slugs…>`. If everything passes with no console errors, set the ten tours to `verified` in `content/tours/*.ts` and `content/coverage.json` (D-26) and update the README.
+2. New tours from "Coming next", reusing scenes where possible: springs and stretching, speed–velocity–acceleration graphs, work and energy, waves, gravity and orbits.
+3. Student-facing extras that need no backend: read-aloud narration, links to a single step, a presenter mode for classrooms, offline use after the first visit.
+4. Submission documents: ARTICLE, VIDEO_SCRIPT, USER_TEST_PLAN, JUDGE_RUBRIC_MAP, SUBMISSION_CHECKLIST.
+
+### How to resume in a new session
+```bash
+cd /projects/sandbox/aws-amplify-hackathon
+export PATH=/projects/sandbox/.tools/bin:$PATH AWS_AMPLIFY_TELEMETRY=0 PLAYWRIGHT_BROWSERS_PATH=/projects/sandbox/.tools/pw
+git fetch && git status && git log --oneline -5
+npm run typecheck && npx eslint . && npx vitest run && npx next build
+# start the server in the same command as the tests (background processes don't persist between calls):
+(npx next start -p 3100 > /tmp/server.log 2>&1 &) && npx playwright test --workers=6
+```
+Never run `pkill -f "next start"` here: it also kills the agent's shell.
+
+## Daily status — 2026-12-29 (session 1)
+
+Phase 0, the first five lessons (now the advanced experiments), the backend migrations, the RLS test script and CI. Details are in git history (PR #1) and `DECISIONS.md` D-01 to D-12. The first production deploy failed on an adapter routing rule and was fixed in PR #2 (D-13).

@@ -8,13 +8,13 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** 10 guided tours and 5 advanced experiments are built and pass every automated check below. None is marked *verified* yet: that happens only after the checks pass on the deployed preview. The redesign is in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3); the production site still serves the earlier version until that PR is merged.
+> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
 
 ## Why
 
 Many students meet forces and motion as words and formulas to memorise, often without a lab to try anything in. The ideas never get a chance to make sense, so the classic mix-ups survive: "moving things need a force to keep moving", "a heavier pendulum swings faster", "the ball is thrown outward when the string is cut".
 
-Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, and needs no account.
+Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, needs no account, and once the lessons are saved on the device it works with no internet at all.
 
 ## How a guided tour works
 
@@ -37,7 +37,7 @@ Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) wor
 | 01 Forces | What is a force? · Types of force |
 | 02 Newton's laws | Newton's first law and inertia · Newton's second law, F = ma · Newton's third law |
 | 03 Forces in everyday life | Mass and weight · Friction |
-| 04 Oscillations | The simple pendulum |
+| 04 Oscillations | Springs and stretching · The simple pendulum |
 | 05 Motion | Momentum and collisions · Circular motion |
 | 06 Advanced experiments | Limits via Δt · Projectile motion · Derivatives · Integration with disks · Break it & fix it pendulum |
 
@@ -45,15 +45,15 @@ Coverage comes from [`content/coverage.json`](content/coverage.json) (`npm run c
 
 | Status | Guided tours | Advanced experiments | Planned topics |
 | --- | --- | --- | --- |
-| verified | 0 | 0 | – |
-| built | 10 | 5 | – |
-| planned | – | – | 11 |
+| verified | 11 | 0 | – |
+| built | 0 | 5 | – |
+| planned | – | – | 10 |
 
-*built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the same checks also passed on the deployed preview. *planned*: listed under "Coming next" on `/learn`, not built.
+*built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the end-to-end tests and every-step screenshots also passed on a deployed preview with no console errors. *planned*: listed under "Coming next" on `/learn`, not built.
 
 ## How the science is kept right
 
-- **Every animation is computed from physics, and tested.** Scenes are pure functions of time; the tests read the same frames students see. For example: the pendulum's period is the exact large-swing period (not only T ≈ 2π√(L/g)) and does not depend on mass; total momentum is the same before and after every collision; static friction matches the pull until μ<sub>s</sub>N; air resistance grows until it equals the weight. Details: [`docs/SCIENCE_VERIFICATION.md`](docs/SCIENCE_VERIFICATION.md).
+- **Every animation is computed from physics, and tested.** Scenes are pure functions of time; the tests read the same frames students see. For example: a hanging spring settles at stretch mg/k (Hooke's law); the pendulum's period is the exact large-swing period (not only T ≈ 2π√(L/g)) and does not depend on mass; total momentum is the same before and after every collision; static friction matches the pull until μ<sub>s</sub>N; air resistance grows until it equals the weight. Details: [`docs/SCIENCE_VERIFICATION.md`](docs/SCIENCE_VERIFICATION.md).
 - **Every lesson cites at least two sources** (OpenStax, NASA, NIST) and lists its simplifications on screen.
 - **Content rules are tests.** Sentences of at most 22 words (average under 14), every new word defined once, no symbols before the rule step, exactly three takeaways, and every arrow a sentence talks about is drawn while that sentence is read.
 
@@ -83,6 +83,7 @@ flowchart LR
 - **A lesson is data.** A tour (`content/tours/*.ts`) is a list of steps; each step names a scene cue, a camera view, and sentences ("beats") with the time each one starts and what it shows or highlights. A new tour is mostly content.
 - **One scene, two renderers.** A scene (`src/tours/scenes/`) returns a list of primitives (boxes, balls, arrows, springs, labels, graphs) for any moment. The three.js renderer and the 2D canvas renderer draw the same list, so the 2D fallback (`?webgl=0`, no WebGL, or a lost context) shows every step.
 - **Static pages.** Every page is prerendered (`generateStaticParams`), so viewing a lesson uses CDN requests, not server compute. `/explore` and `/map` redirect to `/learn`.
+- **Offline.** "Save lessons for offline" on `/learn` stores every guided tour and the pages around them on the device (about 7 MB), through a small service worker (`public/sw.js`). Saved lessons open, play in 3D and link to each other with no connection; a page that isn't saved shows `/offline`. Nothing is stored until the student asks. Each saved page is kept with the files of its own build, and a saved copy is refreshed in the background after the site is updated ([D-27](docs/DECISIONS.md)). Nodal can also be added to a phone's home screen.
 - **Backend.** The advanced experiments use the Amplify Gen 3 backend for anonymous prediction votes and short share links, behind row level security. Without a backend they fall back to on-device mode.
 
 | Table / function | Who can do what |
@@ -125,7 +126,7 @@ npm run build && npm start     # frontend only; votes and share links fall back 
 aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (256 Vitest tests), `npx playwright test` (110 tests on desktop 1440×900 and phone 390×844; 2 are desktop- or phone-only and skip on the other), `npm run test:rls` (needs a backend).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (293 Vitest tests), `npx playwright test` (124 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `node scripts/offline-check.mjs <url>` (saves the lessons, then opens every one offline), `npm run test:rls` (needs a backend).
 
 ## Running cost
 

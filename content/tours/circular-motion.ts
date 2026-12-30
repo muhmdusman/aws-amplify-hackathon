@@ -8,14 +8,14 @@ const WIDE = { target: [1.2, 0.25, -0.9] as V3, radius: 2.6, w: 5.2, h: 0.4, dep
 export const circularMotion: TourInput = {
   id: "circular-motion",
   slug: "circular-motion",
-  order: 10,
+  order: 11,
   unit: "motion",
   title: "Circular motion",
   blurb: "Why anything going round in a circle needs a pull toward the centre, and what happens when the pull stops.",
   grades: ["10", "11"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "circular",
   illustration: "circle",
   simplifications: ["Seen from above: gravity ignored", "Steady speed"],
@@ -158,6 +158,10 @@ export const circularMotion: TourInput = {
         { kind: "range", id: "m", label: "Ball mass", min: 0.1, max: 2, step: 0.1, unit: "kg", decimals: 1 },
       ],
       suggestion: "Double the speed. How much does the string's pull change?",
+      goals: [
+        { text: "Make the string pull harder than 20 N.", readout: "F", min: 20.001 },
+        { text: "Make one lap take longer than 5 s.", readout: "T", min: 5.001 },
+      ],
     },
     {
       id: "recap",

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LearnIndex } from "@/components/catalog/LearnIndex";
+import { OfflineCard } from "@/components/catalog/OfflineCard";
+import { TOURS } from "@content/tours";
 import { CATALOG, ROADMAP, START_PATH, UNIT_LIST } from "@/lessons/catalog";
 
 export const metadata: Metadata = {
@@ -15,6 +17,7 @@ export default function LearnPage() {
         <p className="mt-1 max-w-2xl text-lg text-ink-2">
           Each lesson is a short guided tour. It explains the idea, shows it happening, then lets you change it yourself. No sign-up needed.
         </p>
+        <OfflineCard lessons={TOURS.length} />
         <LearnIndex
           items={CATALOG}
           units={UNIT_LIST}

@@ -15,6 +15,7 @@ import { getScene } from "../scenes";
 import { StageContext, useStage, useStageApi, type StageStore } from "../stage";
 import type { Prim } from "../types";
 import { useColors, type Colors } from "./colors";
+import { helixIndex, helixVertexCount, wireRadius, writeHelix } from "./helix";
 import { labelPriority, placeLabels } from "./labels";
 
 type Updater = (p: Prim, vis: boolean, dim: boolean, hl: number) => void;
@@ -249,20 +250,36 @@ function RodP({ p, c, grab }: { p: Extract<Prim, { k: "rod" }>; c: Colors; grab:
   );
 }
 
+/** Rewrites a spring's tube for a new length or thickness (keeps the wire round). */
+function shapeHelix(geo: THREE.BufferGeometry, coils: number, r: number, len: number, wire: number) {
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute;
+  const nrm = geo.getAttribute("normal") as THREE.BufferAttribute;
+  writeHelix(pos.array as Float32Array, nrm.array as Float32Array, coils, r, len, wire);
+  pos.needsUpdate = true;
+  nrm.needsUpdate = true;
+  geo.computeBoundingSphere();
+}
+
 function SpringP({ p, c, grab }: { p: Extract<Prim, { k: "spring" }>; c: Colors; grab: THREE.Color }) {
   const mesh = useRef<THREE.Mesh>(null);
+  const shape = useRef({ len: -1, r: -1, wire: -1 });
   const mat = useMaterial(c.tone[p.tone], { rough: 0.3, metal: 0.5 });
+  const coils = p.coils ?? 10;
   const geo = useMemo(() => {
-    const coils = p.coils ?? 10;
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= coils * 24; i++) {
-      const f = i / (coils * 24);
-      const a = f * coils * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a), f, Math.sin(a)));
-    }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), coils * 24, 0.08, 6, false);
-  }, [p.coils]);
-  useEffect(() => () => geo.dispose(), [geo]);
+    const g = new THREE.BufferGeometry();
+    const n = helixVertexCount(coils);
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setIndex(new THREE.BufferAttribute(helixIndex(coils), 1));
+    return g;
+  }, [coils]);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      shape.current = { len: -1, r: -1, wire: -1 };
+    },
+    [geo],
+  );
   useRegister(p.id, (q, vis, dim, hl) => {
     const m = mesh.current;
     if (!m || q.k !== "spring") return;
@@ -274,7 +291,12 @@ function SpringP({ p, c, grab }: { p: Extract<Prim, { k: "spring" }>; c: Colors;
     tmpQ.setFromUnitVectors(UP, tmpV.normalize());
     m.quaternion.copy(tmpQ);
     const r = q.r ?? 0.05;
-    m.scale.set(r, len, r);
+    const wire = wireRadius(r, q.wire);
+    const s = shape.current;
+    if (Math.abs(len - s.len) > 1e-4 || r !== s.r || wire !== s.wire) {
+      shapeHelix(geo, coils, r, len, wire);
+      shape.current = { len, r, wire };
+    }
     applyLook(mat, dim, hl, grab);
   });
   return <mesh ref={mesh} geometry={geo} material={mat} />;

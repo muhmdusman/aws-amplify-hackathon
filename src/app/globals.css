@@ -275,6 +275,8 @@ input[type="range"].lab-range::-moz-range-thumb {
 @keyframes art-swing { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
 @keyframes art-hit { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(38px); } }
 @keyframes art-orbit { to { transform: rotate(-360deg); } }
+@keyframes art-bounce { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.2); } }
+@keyframes art-drop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5.6px); } }
 .art-slide { animation: art-slide 2.8s ease-in-out infinite alternate; }
 .art-glide { animation: art-glide 3.2s linear infinite; }
 .art-accel { animation: art-accel 2.6s cubic-bezier(0.5, 0, 1, 1) infinite; }
@@ -283,6 +285,12 @@ input[type="range"].lab-range::-moz-range-thumb {
 .art-swing { animation: art-swing 2.2s ease-in-out infinite; }
 .art-hit { animation: art-hit 2.4s linear infinite; }
 .art-orbit { animation: art-orbit 3s linear infinite; }
+.art-bounce { animation: art-bounce 1.6s ease-in-out infinite; transform-origin: 80px 6px; }
+.art-drop { animation: art-drop 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .lesson-art * { animation: none !important; }
 }
+
+/* A met challenge pops once (the reduced-motion rule above shortens it to nothing). */
+@keyframes goal-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.goal-pop { animation: goal-pop 420ms ease-out 1; }

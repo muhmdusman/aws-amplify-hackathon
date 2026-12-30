@@ -16,7 +16,7 @@ export const massAndWeight: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 6,
-  status: "built",
+  status: "verified",
   scene: "mass-weight",
   illustration: "scale",
   simplifications: ["Spring stretch grows in proportion to the pull", "Gravity values rounded (NASA)"],
@@ -172,6 +172,10 @@ export const massAndWeight: TourInput = {
         },
       ],
       suggestion: "Keep 1 kg and switch worlds. What changes, and what stays the same?",
+      goals: [
+        { text: "Make the reading go above 20 N.", readout: "weight", min: 20.001 },
+        { text: "Get the reading below 1 N.", readout: "weight", max: 0.999 },
+      ],
     },
     {
       id: "recap",

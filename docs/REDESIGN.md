@@ -1,5 +1,7 @@
 # Redesign: guided tours, explain first (Dec 30, 2026)
 
+> **Status:** built and merged in [PR #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3) on 30 December 2026. Where the build differs from this plan, `DECISIONS.md` D-14 to D-26 says why.
+
 ## 1. What I reviewed
 
 Live deployment `https://0bpicguvzo--nodal.amplify.app/` (built from `fix/amplify-edge-routes`, preview backend `fix-amplify-edge-saxj--nodal.backend.amplify.app`). Screenshots of `/`, `/explore`, `/map`, `/about` and all 5 lessons at 1440×900 and 390×844, light theme, in `.tools/live` (not committed). Zero console errors. The backend works: a vote returned counts and **Share challenge** produced `/c/c2tmnd` (that test left 1 vote and 1 share row in the preview database).

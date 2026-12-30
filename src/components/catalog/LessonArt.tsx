@@ -103,6 +103,16 @@ const ART: Record<string, React.ReactNode> = {
       <Arrow x1={54} y1={54} x2={28} y2={54} c={F} />
     </>
   ),
+  spring: (
+    <>
+      <line x1="56" y1="6" x2="104" y2="6" stroke={INK} strokeWidth="3" />
+      <path className="art-bounce" d="M80 6 L80 10 L71 13 L89 18 L71 23 L89 28 L80 31 L80 34" fill="none" stroke="var(--obj-b)" strokeWidth="2.5" strokeLinejoin="round" />
+      <g className="art-drop">
+        <rect x="70" y="34" width="20" height="13" rx="2" fill={OBJ} />
+        <Arrow x1={97} y1={48} x2={97} y2={62} c={F} w={3} />
+      </g>
+    </>
+  ),
   pendulum: (
     <>
       <line x1="40" y1="6" x2="120" y2="6" stroke={INK} strokeWidth="3" />

@@ -34,8 +34,8 @@ export default function AboutPage() {
             <li>Each lesson cites at least two reliable sources and lists its simplifications.</li>
             <li>Lessons are written in short sentences and define each new word. Tests check sentence length and that no symbols appear before a lesson explains its rule.</li>
             <li>
-              Review status is shown on every lesson. <StatusPill status="built" /> means the physics is tested and every step has been reviewed; the final check on the live site is
-              still to come.
+              Review status is shown on every lesson. <StatusPill status="built" /> means the physics is tested and every step has been reviewed on a test build.{" "}
+              <StatusPill status="verified" /> means every step was also checked on a deployed copy of the site, on a computer and on a phone.
             </li>
           </ul>
         </section>

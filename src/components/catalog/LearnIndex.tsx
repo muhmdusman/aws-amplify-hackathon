@@ -37,9 +37,11 @@ export function Ring({ value, label }: { value: number; label: string }) {
 
 export function StatusPill({ status }: { status: CatalogItem["status"] }) {
   return status === "verified" ? (
-    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">Checked on the live site</span>
+    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success" title="Physics tested, and every step checked on a deployed copy of the site, on a computer and a phone">
+      Fully checked
+    </span>
   ) : (
-    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Physics tested and every step reviewed; final check on the live site still to come">
+    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Physics tested and every step reviewed; the check on a deployed copy of the site is still to come">
       New: final review in progress
     </span>
   );
@@ -155,7 +157,7 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
             <h2 id={`unit-${u.id}`} className="flex items-baseline gap-3 font-display text-2xl font-extrabold">
               <span className="text-ink-2" dir="ltr">{String(u.n).padStart(2, "0")}</span> {u.title}
             </h2>
-            {u.id === "advanced" && <p className="text-ink-2">The original Nodal experiments, for Class 11–12. They start with a puzzle and expect some algebra.</p>}
+            {u.id === "advanced" && <p className="text-ink-2">The original Nodal experiments, for Grades 11–12. They start with a puzzle and expect some algebra.</p>}
             <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((i) => (
                 <li key={i.id}>
