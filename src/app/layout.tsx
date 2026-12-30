@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { CommandK } from "@/components/CommandK";
+import { OfflineSupport } from "@/components/OfflineSupport";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DIR, LOCALE, t } from "@/lib/i18n";
 import "./globals.css";
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
   description:
     "Free guided physics lessons for students aged about 13 to 18. Each one explains an idea step by step while you watch it happen, then lets you change it yourself. No sign-up, no ads, no trackers.",
   applicationName: "Nodal",
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -52,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteHeader />
         <CommandK />
+        <OfflineSupport />
         {children}
       </body>
     </html>
