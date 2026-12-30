@@ -131,8 +131,9 @@ test("reduced motion renders cleanly", async ({ browser }) => {
   await ctx.close();
 });
 
-for (const path of ["/", "/explore", "/map", "/search", "/dashboard", "/about"]) {
+for (const path of ["/", "/learn", "/search", "/dashboard", "/about"]) {
   test(`page ${path} loads without errors and no three.js on catalog pages`, async ({ page }) => {
+    test.setTimeout(30_000);
     const errors = watchErrors(page);
     const scripts: string[] = [];
     page.on("response", async (r) => {

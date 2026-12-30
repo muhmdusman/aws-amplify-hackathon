@@ -1,0 +1,163 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TOURS } from "../content/tours";
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  return errors;
+}
+
+const panel = (page: Page) => page.locator("#tour-panel");
+
+for (const tour of TOURS) {
+  test.describe(`tour ${tour.id}`, () => {
+    test("walks every step forward and back", async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto(`/learn/${tour.slug}`);
+      await expect(page.getByRole("heading", { level: 1, name: tour.title })).toBeVisible();
+      for (let i = 0; i < tour.steps.length; i++) {
+        const step = tour.steps[i];
+        await expect(page.locator("main")).toHaveAttribute("data-step", step.id);
+        await expect(page.getByTestId("step-counter")).toHaveText(`Step ${i + 1} of ${tour.steps.length}`);
+        await expect(panel(page).getByRole("heading", { level: 2, name: step.title })).toBeVisible();
+        await expect(panel(page).getByText(step.beats[0].text, { exact: true })).toBeVisible();
+        if (step.law) await expect(panel(page).getByRole("math")).toBeVisible();
+        if (step.takeaways) for (const k of step.takeaways) await expect(panel(page).getByText(k)).toBeVisible();
+        if (i < tour.steps.length - 1) await page.getByRole("button", { name: "Next", exact: true }).click();
+      }
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(page.locator("main")).toHaveAttribute("data-step", tour.steps.at(-2)!.id);
+      expect(errors).toEqual([]);
+    });
+
+    test("try step: controls change the readings", async ({ page }) => {
+      const errors = watchErrors(page);
+      const i = tour.steps.findIndex((s) => s.section === "try");
+      const step = tour.steps[i];
+      await page.goto(`/learn/${tour.slug}`);
+      await page.getByRole("button", { name: new RegExp(`^Step ${i + 1}:`) }).click();
+      await expect(panel(page).getByTestId("suggestion")).toContainText(step.suggestion!);
+      const readings = panel(page).getByTestId("readouts");
+      await expect(readings).not.toContainText("…");
+      const before = await readings.textContent();
+      const c = step.controls![0];
+      if (c.kind === "range") {
+        const slider = panel(page).locator('input[type="range"]').first();
+        await slider.focus();
+        await page.keyboard.press("End");
+        await page.keyboard.press("ArrowLeft");
+      } else {
+        await panel(page).getByRole("radio", { name: c.options.at(-1)!.label }).click();
+      }
+      await expect(readings).not.toHaveText(before ?? "", { timeout: 5000 });
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test("keyboard: arrows move between steps, Space pauses", async ({ page }) => {
+  await page.goto("/learn/simple-pendulum");
+  await page.locator("body").press("ArrowRight");
+  await expect(page.locator("main")).toHaveAttribute("data-step", "see");
+  await page.locator("body").press("ArrowLeft");
+  await expect(page.locator("main")).toHaveAttribute("data-step", "what");
+  await page.locator("body").press("Space");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+});
+
+test("speed and replay controls work", async ({ page }) => {
+  await page.goto("/learn/newtons-second-law");
+  await page.getByRole("radio", { name: "¼×" }).click();
+  await expect(page.getByRole("radio", { name: "¼×" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("law step: choosing a symbol lights it up", async ({ page }) => {
+  const t = TOURS.find((x) => x.id === "newtons-second-law")!;
+  const i = t.steps.findIndex((s) => s.law);
+  await page.goto(`/learn/${t.slug}`);
+  await page.getByRole("button", { name: new RegExp(`^Step ${i + 1}:`) }).click();
+  const sym = panel(page).getByRole("button", { name: /Mass/ });
+  await sym.click();
+  await expect(sym).toHaveAttribute("aria-pressed", "true");
+  await expect(panel(page).locator(".law-eq .sym-active")).toHaveCount(1);
+});
+
+test("recap quiz explains the answer", async ({ page }) => {
+  const t = TOURS.find((x) => x.id === "simple-pendulum")!;
+  await page.goto(`/learn/${t.slug}`);
+  await page.getByRole("button", { name: new RegExp(`^Step ${t.steps.length}:`) }).click();
+  const q = t.steps.at(-1)!.quiz!;
+  await panel(page).getByRole("radio", { name: q.options.find((o) => o.id === q.correctId)!.text }).click();
+  await expect(panel(page).getByText(q.why)).toBeVisible();
+});
+
+test("2D fallback without WebGL draws every step", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/learn/newtons-first-law?webgl=0");
+  await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "2d");
+  await expect(page.getByTestId("scene-2d")).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByTestId("scene-2d")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("diagram steps use the 2D graph", async ({ page }) => {
+  const t = TOURS.find((x) => x.id === "simple-pendulum")!;
+  const i = t.steps.findIndex((s) => s.stage === "diagram");
+  await page.goto(`/learn/${t.slug}`);
+  await page.getByRole("button", { name: new RegExp(`^Step ${i + 1}:`) }).click();
+  await expect(page.getByTestId("scene-2d")).toBeVisible();
+});
+
+test("phone: scene on top, lesson panel below, no overlap", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile");
+  await page.goto("/learn/newtons-first-law");
+  const scene = await page.getByRole("region", { name: "Animation" }).boundingBox();
+  const lesson = await page.getByRole("complementary", { name: "Lesson" }).boundingBox();
+  expect(scene!.y + scene!.height).toBeLessThanOrEqual(lesson!.y + 1);
+  expect(scene!.height).toBeGreaterThan(250);
+});
+
+test("reduced motion: the landing animation starts paused", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Play animation" })).toBeVisible();
+  await ctx.close();
+});
+
+test("landing: start button, topic path and lesson cards", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Understand science by watching it work" })).toBeVisible();
+  await expect(page.getByText(/fully verified|Judge quick-tour|Δt/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Start with Newton's laws" }).click();
+  await expect(page).toHaveURL(/\/learn\/newtons-first-law$/);
+  expect(errors).toEqual([]);
+});
+
+test("lessons index: units, filters, search and start path", async ({ page }) => {
+  await page.goto("/learn");
+  for (const n of ["01", "02", "03", "04", "05", "06"]) await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: n })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
+  await page.getByRole("radio", { name: "Class 12" }).click();
+  await expect(page.getByText("lessons match")).toBeVisible();
+  // The units without Class 12 lessons disappear; the start-here path always stays.
+  await expect(page.getByRole("heading", { level: 2, name: /01\s*Forces/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: /06\s*Advanced experiments/ })).toBeVisible();
+  await page.getByRole("radio", { name: "All classes" }).click();
+  await page.getByLabel("Find a lesson").fill("pendulum");
+  await expect(page.getByRole("link", { name: /^8\.\s*The simple pendulum/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^1\.\s*What is a force/ })).toHaveCount(0);
+});
+
+test("old URLs redirect to the lessons index", async ({ page }) => {
+  await page.goto("/explore");
+  await expect(page).toHaveURL(/\/learn$/);
+  await page.goto("/map");
+  await expect(page).toHaveURL(/\/learn/);
+});
