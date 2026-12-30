@@ -42,7 +42,7 @@ export type Prim =
   | (Base & { k: "arrow"; from: V3; v: V3; tone: Tone; label?: string })
   | (Base & { k: "rod"; a: V3; b: V3; tone: Tone; r?: number })
   | (Base & { k: "path"; pts: V3[]; tone: Tone; dashed?: boolean })
-  | (Base & { k: "spring"; a: V3; b: V3; tone: Tone; r?: number; coils?: number })
+  | (Base & { k: "spring"; a: V3; b: V3; tone: Tone; r?: number; coils?: number; /** Wire radius (m); a stiffer spring is often thicker wire. */ wire?: number })
   | (Base & { k: "ground"; x0: number; x1: number; y: number; z0: number; z1: number; surface: Surface })
   | (Base & { k: "label"; p: V3; text: string; tone?: Tone })
   | (Base & { k: "dots"; pts: V3[]; tone: Tone; r?: number; max: number })
