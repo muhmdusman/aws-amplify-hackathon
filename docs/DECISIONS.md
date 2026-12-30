@@ -35,7 +35,7 @@ Alternative considered: Vite SPA. Rejected because per-lesson static HTML (SEO, 
 
 System CLI is 2.38.0 and rejects `amplifygen3`. `/projects` outside the workspace is read-only and `/tmp` does not persist, so CLI **2.44.10** is installed at `/projects/sandbox/.tools/` (outside the repo, not committed). Every command uses `export PATH=/projects/sandbox/.tools/bin:$PATH`.
 
-## D-04 Curriculum baseline: NCP 2022-23, with NCP-2026 noted (2026-12-29)
+## D-04 Curriculum baseline: NCP 2022-23, with NCP-2026 noted (2026-12-29) — superseded by D-16
 
 The brief names NCP 2022-23. While verifying, we found NCC's notification of **July 31, 2026** (F. No.1-1/2025/NCC(Acad)) approving **NCP-2026** for Grades IX–XII, a rationalization of NCP 2022-23, effective **academic year 2027** in ICT and federal institutions. We map every lesson to NCP 2022-23 SLO codes (the FBISE PDFs we could download and cite) and list NCP-2026 alignment as a roadmap task. Grade 8 has no NCP 2022-23 "PG 9-12" document; Grade 8 lessons cite the SNC/NCP primary-middle documents or the Grade 9 SLO they prepare for, labelled as such.
 
@@ -77,3 +77,56 @@ Fixes made: WebGL detection no longer creates a throwaway context, and scene mou
 ## D-13 Production deploy 3vkdanatzo failed on an adapter routing rule (2026-12-30)
 
 Failure: `OUTPUT_DIRECTORY_NOT_FOUND`, message "Routing rules contain 1 rule(s) the edge would not serve: routingRules.routes[40].path". The build itself and all 3 migrations succeeded. Rebuilding locally with the same adapter (`@aws-amplifygen3/adapter-nextjs` 1.1.1, latest) shows `routes[40]` is the adapter's "prerender artifact" rule: one 1,904-character regex listing all 48 prerendered files, the only rule over 75 characters and the only one with `\$` (from Next's `$d$slug` segment files). Our code doesn't write routes; the adapter generates this rule for every app with static pages. Workaround: `scripts/split-artifact-routes.mjs` runs after the adapter (`amplify.jsonc` `deploy.build`) and splits that rule into rules of at most 200 characters with `$` written as `[$]`. A Vitest test proves the split rules match exactly the same paths. Which of the two properties the edge rejects is not confirmed (no access to the deployment logs from this sandbox); the fix removes both. Remove the script once the adapter is fixed.
+
+## D-14 Explain first: guided tours replace the six-step loop for new lessons (2026-12-30)
+
+The owner redirected the product: explain an idea step by step while the student watches it happen, then hand over the controls. Every tour has seven parts (What is it? / See it happen / How it works / The rule / Where you see it / Now you try / Recap). The five original lessons stay, unchanged in content, as "06 Advanced experiments" with their player fixed (titles wrap, labels never clip, no disk z-fighting, a filled side panel, scene above the panel on phones). Lessons 3, 4 and 8 (first law, second law, pendulum) were built first.
+
+## D-15 Tour engine: pure frame functions drawn by two renderers (2026-12-30)
+
+A scene is `frame(t, params, cue) → { prims, readouts }`, pure TypeScript. The three.js renderer and a 2D canvas renderer draw the same primitive list, so the 2D fallback shows every step and the tests check exactly what is drawn. Within a cue the primitive list keeps the same ids, kinds and order (only numbers change), so the 3D renderer mounts once per cue and updates objects in place with no React state in the render loop. Rejected: bespoke React Three Fiber components per lesson (duplicated work, no 2D parity, untestable frames).
+
+## D-16 No syllabus tie-in (2026-12-30)
+
+The owner asked for lessons for any student aged about 13 to 18, not limited to the National Curriculum of Pakistan. Topics and wording are chosen for clarity, not syllabus codes. `content/coverage.json` carries no curriculum codes (a test enforces it), filters say "Grade 8" with an age hint instead of the Pakistan-specific "Class 8", and the README, About page and site description no longer make curriculum claims. The five experiments still carry their original `curriculumRefs` in their data files; nothing displays them. `docs/CURRICULUM_SOURCES.md` is kept as a record only.
+
+## D-17 Scene labels: one DOM layer and shared placement (2026-12-30)
+
+drei's `<Html>` creates a React root per label; changing steps crashed with `removeChild` and "synchronously unmount a root" errors. Labels now live in one plain DOM layer, positioned each frame. Both renderers share `placeLabels`: highlighted labels first, then names, then arrow labels; a label that would overlap moves one row up or down or half a label sideways, never further (a label two rows away could be read as belonging to something else), and is hidden if there is no room or its anchor is off-screen. A label keeps last frame's spot when it can, so labels don't jump. Sizes are measured in one batched read per frame, with hidden labels shown first (a `display: none` element measures 0 px, which let long labels overlap).
+
+## D-18 Cameras fit each step's box to the screen's shape (2026-12-30)
+
+Each step's view gives a target and a box (`w`, `h`, `depth`, `pitch`); `fitCamera` picks the distance so the box fits the canvas at any aspect ratio, with `auto` fitting the scene's bounds when controls change its size. Close-ups that showed half-cut neighbours (Types of force) got cues that draw only the station in view. Rejected: fixed camera positions, which clipped on phones.
+
+## D-19 One lessons index (2026-12-30)
+
+`/learn` lists numbered units (01 Forces … 06 Advanced experiments), with grade and subject filters, search, a "start here" path, an illustration per lesson and an honest "Coming next" list. `/explore` and `/map` redirect there (308, `next.config.ts`; the Amplify adapter turns them into edge redirects). The concept map was removed. Tours link to the previous and next lesson.
+
+## D-20 Landing hero: a Newton's cradle, 2D first (2026-12-30)
+
+The Δt-orbit hero needed jargon; the owner asked for "Understand science by watching it work". A looping Newton's cradle draws on the 2D canvas at once and switches to three.js after the first interaction or 6 s. With reduced motion it starts paused.
+
+## D-21 Pendulum: the exact period, and a graph in percent (2026-12-30)
+
+The tour shows real large swings: T = 2π√(L/g) / AGM(1, cos(θ₀/2)), with an RK4 table for the motion, so the "rule" T ≈ 2π√(L/g) can be shown failing for big swings. The big-swings graph plots how much longer a real swing takes than the rule (%), which matches the step text. Rejected: small-angle motion only, which would teach an approximation as exact.
+
+## D-22 Disk z-fighting in the integration experiment (2026-12-30)
+
+The vase shell is scaled ×1.035, front faces only, no depth write, drawn after the disks (`renderOrder` 2); the disks use polygon offset and are drawn at 0.92 of their radius.
+
+## D-23 Words and animation stay in step (2026-12-30)
+
+Each sentence (beat) starts at a set time in the animation. Two content tests guard this: everything a beat highlights must be drawn at the start, middle and end of that beat, and nothing a beat reveals may be dimmed. They found three flashes too short to read about (lesson 1's push, pull and stopping push lasted 0.5 s) and the third-law push ending before "the two pushes are the same size"; those animations now start after a pause and last 1 to 3 s.
+
+## D-24 three.js loads after the first tap on tour pages (2026-12-30)
+
+Mounting three.js blocked a throttled phone's main thread for about 0.8 s, while the 2D canvas already draws every step. Tour pages now load three.js after the first tap, key press or wheel, or after 6 s (the landing page's rule). Mobile Lighthouse total blocking time on tour pages fell from 460–780 ms to 50–150 ms and performance rose from 70–75 to 87–89. Trade-off: the first seconds of a visit are drawn in 2D. The shot and frame-rate scripts press a key first so they capture 3D.
+
+## D-25 Long lesson lists don't prefetch (2026-12-30)
+
+Next.js prefetches the code of every visible link. On `/search` (15 results) and `/dashboard` that delayed the page's own text on a slow connection (search: performance 80, largest paint 5.4 s). Those links use `prefetch={false}`; search went to 96. Lesson cards elsewhere keep prefetching.
+
+## D-26 What "verified" means (2026-12-30)
+
+A lesson is *built* when it is playable and the unit tests, end-to-end tests (desktop 1440×900 and phone 390×844) and every-step screenshots pass on a local production build. It becomes *verified* only when the end-to-end tests and every-step screenshots also pass against a deployed preview with no console errors. The experiments use the backend for votes and share links, so they stay *built* until `npm run test:rls` has run against a deployed backend.
+
