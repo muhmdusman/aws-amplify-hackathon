@@ -74,6 +74,19 @@ describe.each(TOURS.map((t) => [t.id, t] as const))("tour %s", (_id, tour) => {
     }
   });
 
+  it("never dims what a sentence brings on screen", () => {
+    for (const s of tour.steps) {
+      const params = { ...scene.defaults, ...s.params };
+      const prims = scene.frame(cueTime(0.5, scene.cues[s.cue]), params, s.cue).prims;
+      s.beats.forEach((b, i) => {
+        const hl = b.highlight ?? s.highlight ?? [];
+        if (!b.show?.length || !hl.length) return;
+        for (const p of prims.filter((q) => b.show!.some((sel) => matches(q, sel))))
+          expect(hl.some((sel) => matches(p, sel)), `${tour.id}/${s.id} beat ${i + 1}: shows ${p.id} but dims it`).toBe(true);
+      });
+    }
+  });
+
   it("keeps a stable structure within each cue and finite numbers", () => {
     for (const s of tour.steps) {
       const params = { ...scene.defaults, ...s.params };

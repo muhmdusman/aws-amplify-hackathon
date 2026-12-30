@@ -76,23 +76,25 @@ function frameStand(xs: number[]): Prim[] {
   ];
 }
 
+/** How much longer a real swing takes than the small-swing rule says, in percent. */
+export const extraPercent = (L: number, g: number, ampDeg: number) => (pendulumPeriodExact(L, ampDeg * DEG, g) / pendulumPeriodSmall(L, g) - 1) * 100;
+
 const ampGraph = (L: number, g: number, ampDeg: number): Prim => {
-  const T0 = pendulumPeriodSmall(L, g);
   const exact: [number, number][] = [];
-  for (let d = 0; d <= 90; d += 2) exact.push([d, pendulumPeriodExact(L, d * DEG, g) / T0]);
+  for (let d = 0; d <= 90; d += 2) exact.push([d, extraPercent(L, g, d)]);
   return {
     k: "plot",
     id: "graph",
     box: [-1.55, 0.35, 1.55, 2.65],
     xr: [0, 90],
-    yr: [0.95, 1.22],
+    yr: [-2, 20],
     xLabel: "Swing angle (degrees)",
-    yLabel: "Real period ÷ rule",
+    yLabel: "Extra time per swing (%)",
     series: [
-      { pts: [[0, 1], [90, 1]], tone: "accent", dashed: true, label: "the small-swing rule" },
+      { pts: [[0, 0], [90, 0]], tone: "accent", dashed: true, label: "the small-swing rule" },
       { pts: exact, tone: "a", label: "real pendulum" },
     ],
-    marker: { x: ampDeg, y: pendulumPeriodExact(L, ampDeg * DEG, g) / T0, tone: "a" },
+    marker: { x: ampDeg, y: extraPercent(L, g, ampDeg), tone: "a" },
     always: true,
   };
 };

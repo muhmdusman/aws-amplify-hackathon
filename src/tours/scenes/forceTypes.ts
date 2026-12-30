@@ -132,6 +132,12 @@ export const forceTypesScene: SceneDef = {
   defaults: { m: 0.5, area: 2 },
   cues: {
     all: { duration: Infinity },
+    // One station on its own, so a close-up shows no half-cut neighbours.
+    weight: { duration: Infinity },
+    normal: { duration: Infinity },
+    tension: { duration: Infinity },
+    friction: { duration: Infinity },
+    air: { duration: Infinity },
     try: { duration: Infinity },
   },
   readouts: {
@@ -141,10 +147,21 @@ export const forceTypesScene: SceneDef = {
   },
   frame(t, p, cue): Frame {
     const air = airStation(t, p.m, p.area);
-    if (cue === "try") return { prims: air.prims, readouts: { v: air.v, vt: air.vt, ratio: air.ratio } };
-    return {
-      prims: [...weightStation(t), ...normalStation(), ...tensionStation(t), ...frictionStation(t), ...air.prims],
-      readouts: { v: air.v, vt: air.vt, ratio: air.ratio },
-    };
+    const readouts = { v: air.v, vt: air.vt, ratio: air.ratio };
+    switch (cue) {
+      case "try":
+      case "air":
+        return { prims: air.prims, readouts };
+      case "weight":
+        return { prims: weightStation(t), readouts };
+      case "normal":
+        return { prims: normalStation(), readouts };
+      case "tension":
+        return { prims: tensionStation(t), readouts };
+      case "friction":
+        return { prims: frictionStation(t), readouts };
+      default:
+        return { prims: [...weightStation(t), ...normalStation(), ...tensionStation(t), ...frictionStation(t), ...air.prims], readouts };
+    }
   },
 };

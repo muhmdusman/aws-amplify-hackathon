@@ -2,8 +2,8 @@ import type { TourInput } from "@/tours/schema";
 
 type V3 = [number, number, number];
 const ONE = { target: [0.75, 0.45, 0] as V3, radius: 3.4, w: 7.0, h: 1.4, depth: 1.0, pitch: 18 };
-const THREE = { target: [0.75, 0.3, 0] as V3, radius: 3.6, w: 7.0, h: 1.0, depth: 3.2, pitch: 30 };
-const TWO = { target: [0.75, 0.35, 0] as V3, radius: 3.5, w: 7.0, h: 1.2, depth: 2.2, pitch: 26 };
+const THREE = { target: [0.75, 0.3, 0] as V3, radius: 3.6, w: 7.0, h: 1.0, depth: 3.9, pitch: 44 };
+const TWO = { target: [0.75, 0.35, 0] as V3, radius: 3.5, w: 7.0, h: 1.2, depth: 2.6, pitch: 30 };
 
 export const friction: TourInput = {
   id: "friction",

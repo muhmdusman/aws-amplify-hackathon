@@ -4,6 +4,7 @@ import { G0, pendulumPeriodExact, pendulumPeriodSmall } from "@/sim/mechanics";
 import { autoView, cueTime, fitCamera, project2D } from "../engine";
 import { getScene } from "../scenes";
 import { LANES, puckAt } from "../scenes/inertia";
+import { extraPercent } from "../scenes/pendulum";
 import type { Prim } from "../types";
 
 const find = (prims: Prim[], id: string) => {
@@ -90,6 +91,21 @@ describe("pendulum scene", () => {
       expect(a[0] + 0.75).toBeCloseTo(b[0] - 0.75, 9);
       expect(a[1]).toBeCloseTo(b[1], 9);
     }
+  });
+
+  it("graph: real swings take longer than the rule, matching the step text (under 0.5% at 15°, about 7% at 60°)", () => {
+    expect(extraPercent(1, 9.8, 0)).toBeCloseTo(0, 9);
+    expect(extraPercent(1, 9.8, 15)).toBeLessThan(0.5);
+    expect(extraPercent(1, 9.8, 60)).toBeGreaterThan(6.8);
+    expect(extraPercent(1, 9.8, 60)).toBeLessThan(7.6);
+    // Independent of length and gravity: it only depends on the angle.
+    expect(extraPercent(2.5, 1.6, 40)).toBeCloseTo(extraPercent(0.4, 9.8, 40), 9);
+    const plot = s.frame(0, s.defaults, "graph").prims[0];
+    if (plot.k !== "plot") throw new Error("graph cue should draw a plot");
+    const last = plot.series[1].pts.at(-1)!;
+    expect(last[0]).toBe(90);
+    expect(last[1]).toBeCloseTo(18.03, 1); // K(1/√2)·2/π − 1 ≈ 18.0%
+    expect(last[1]).toBeLessThan(plot.yr[1]);
   });
 
   it("4x the length gives 2x the period; the Moon gives √(9.8/1.6)x", () => {

@@ -8,9 +8,12 @@ import type { Frame, Prim, SceneDef } from "../types";
 import { arrow, label } from "./kit";
 
 const RATE = 8; // newtons per second
-const X0 = -1.6;
-const FS = 0.045;
+const X0 = -1.1;
+const FS = 0.045; // metres per newton
 const VS = 0.6;
+/** Longest force arrow drawn (m): heavy boxes on rubber would otherwise run off the screen. The label keeps the true value. */
+const MAX_ARROW = 1.8;
+const len = (F: number) => Math.min(F * FS, MAX_ARROW);
 
 function lane(id: string, z: number, t: number, m: number, sIndex: number, names: boolean): { prims: Prim[]; r: ReturnType<typeof pullUntilSlip> } {
   const s = SURFACES[sIndex] ?? SURFACES[1];
@@ -22,11 +25,11 @@ function lane(id: string, z: number, t: number, m: number, sIndex: number, names
   const N = m * G0;
   return {
     prims: [
-      { k: "ground", id: `floor-${id}`, x0: -2.6, x1: 4.2, y: 0, z0: z - 0.45, z1: z + 0.45, surface: surf, tags: [`lane-${id}`] },
+      { k: "ground", id: `floor-${id}`, x0: -2.6, x1: 4.2, y: 0, z0: z - 0.5, z1: z + 0.5, surface: surf, tags: [`lane-${id}`] },
       { k: "box", id: `box-${id}`, p: [x, y, z], s: [size, size, size * 0.9], tone: "a", tags: [`lane-${id}`, "box"] },
       { k: "rod", id: `rope-${id}`, a: [x + size / 2, y, z], b: [x + size / 2 + 0.9, y, z], tone: "rope", r: 0.012, tags: [`lane-${id}`, "rope"] },
-      arrow(`pull-${id}`, [x + size / 2 + 0.05, y + 0.12, z], [r.pull * FS, 0, 0], "force", `pull ${r.pull.toFixed(0)} N`, [`lane-${id}`, "pull"]),
-      arrow(`fric-${id}`, [x - size / 2 - 0.02, 0.05, z], [-r.friction * FS, 0, 0], "force", `friction ${r.friction.toFixed(0)} N`, [`lane-${id}`, "friction"]),
+      arrow(`pull-${id}`, [x + size / 2 + 0.05, y + 0.12, z], [len(r.pull), 0, 0], "force", `pull ${r.pull.toFixed(0)} N`, [`lane-${id}`, "pull"]),
+      arrow(`fric-${id}`, [x - size / 2 - 0.02, 0.05, z], [-len(r.friction), 0, 0], "force", `friction ${r.friction.toFixed(0)} N`, [`lane-${id}`, "friction"]),
       arrow(`v-${id}`, [x, size + 0.25, z], [r.v * VS, 0, 0], "velocity", "v", [`lane-${id}`]),
       arrow(`W-${id}`, [x - 0.06, y, z + size * 0.46], [0, -N * FS * 0.5, 0], "force", "weight", [`lane-${id}`, "weight"]),
       arrow(`N-${id}`, [x + 0.06, y, z + size * 0.46], [0, N * FS * 0.5, 0], "force", "normal force", [`lane-${id}`, "normal"]),
@@ -87,14 +90,14 @@ export const frictionScene: SceneDef = {
       };
     }
     if (cue === "surfaces") {
-      const L = [lane("ice", -1.1, t, 4, 0, true), lane("wood", 0, t, 4, 1, true), lane("rubber", 1.1, t, 4, 2, true)];
+      const L = [lane("ice", -1.3, t, 4, 0, true), lane("wood", 0, t, 4, 1, true), lane("rubber", 1.3, t, 4, 2, true)];
       return { prims: L.flatMap((l) => l.prims), readouts: { pull: L[1].r.pull, friction: L[1].r.friction, grip: L[1].r.fsMax, slide: L[1].r.fk } };
     }
     if (cue === "heavier") {
-      const a = lane("light", -0.6, t, 4, 1, false);
-      const b = lane("heavy", 0.6, t, 8, 1, false);
+      const a = lane("light", -0.75, t, 4, 1, false);
+      const b = lane("heavy", 0.75, t, 8, 1, false);
       return {
-        prims: [...a.prims, ...b.prims, label("name-light", [-2.25, 0.35, -0.6], "4 kg", ["lane-light"], true), label("name-heavy", [-2.25, 0.35, 0.6], "8 kg", ["lane-heavy"], true)],
+        prims: [...a.prims, ...b.prims, label("name-light", [-2.25, 0.35, -0.75], "4 kg", ["lane-light"], true), label("name-heavy", [-2.25, 0.35, 0.75], "8 kg", ["lane-heavy"], true)],
         readouts: { pull: b.r.pull, friction: b.r.friction, grip: b.r.fsMax, slide: b.r.fk },
       };
     }
