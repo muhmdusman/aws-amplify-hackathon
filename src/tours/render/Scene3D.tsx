@@ -130,6 +130,8 @@ export class LabelLayer {
       if (!l) {
         const el = document.createElement("span");
         el.className = LABEL_CLASS;
+        // Each label reads in its own direction (Urdu right to left, "0.1 kg" left to right).
+        el.dir = "auto";
         host.appendChild(el);
         l = { el, text: "", color: "", dim: null, shown: true, size: null };
         this.els.set(p.id, l);

@@ -321,7 +321,8 @@ function useNarration(step: TourStep, beat: number, times: number[], on: boolean
         if (first) release(); // the sentence is done: the animation may go on
         speakItem();
       };
-      const u = new SpeechSynthesisUtterance(item.text);
+      // The direction marks that keep "0.5 m" in order on screen mean nothing to a voice.
+      const u = new SpeechSynthesisUtterance(item.text.replace(/[\u2066-\u2069]/g, ""));
       u.lang = LANG_INFO[lang].speech;
       const voice = voiceFor(lang);
       if (voice) u.voice = voice;

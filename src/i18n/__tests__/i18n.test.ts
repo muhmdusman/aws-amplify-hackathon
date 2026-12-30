@@ -7,7 +7,7 @@ import { cueTime } from "@/tours/engine";
 import { explainLines } from "@/tours/narration";
 import { tourSchema } from "@/tours/schema";
 import { getDict, langPath, LANGS, PREFIXED, splitLangPath, switchPath } from "..";
-import { labelWords, makeTranslator } from "../labels";
+import { isolateNumbers, labelWords, makeTranslator, textDir } from "../labels";
 
 const slots = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 function leaves(o: unknown, path = ""): [string, string][] {
@@ -122,5 +122,39 @@ describe("label translator", () => {
   });
   it("covers every language", () => {
     expect(Object.keys(LABELS).sort()).toEqual([...LANGS].sort());
+  });
+});
+
+describe("numbers inside right-to-left labels", () => {
+  const LRI = "\u2066";
+  const PDI = "\u2069";
+  it("wraps each number with its unit as one left-to-right island", () => {
+    expect(isolateNumbers("0.1 kg")).toBe(`${LRI}0.1 kg${PDI}`);
+    expect(isolateNumbers("0.5 m ڈوری")).toBe(`${LRI}0.5 m${PDI} ڈوری`);
+    expect(isolateNumbers("کھنچاؤ 6 N")).toBe(`کھنچاؤ ${LRI}6 N${PDI}`);
+    expect(isolateNumbers("2.0 m/s، 12 m²")).toBe(`${LRI}2.0 m/s${PDI}، ${LRI}12 m²${PDI}`);
+    // A unit letter that starts a word stays with the word, and the number is wrapped alone.
+    expect(isolateNumbers("5 کمیت")).toBe(`${LRI}5${PDI} کمیت`);
+    expect(isolateNumbers("4 mass")).toBe(`${LRI}4${PDI} mass`);
+  });
+  it("reads a label's direction from its first letter outside the numbers", () => {
+    expect(textDir(isolateNumbers("0.5 m ڈوری"))).toBe("rtl");
+    expect(textDir(isolateNumbers("0.1 kg"))).toBe("ltr");
+    expect(textDir("weight 2.0 N")).toBe("ltr");
+    expect(textDir("")).toBe("ltr");
+  });
+  it("is used by a right-to-left translator only", () => {
+    const labels = { string: "ڈوری" };
+    expect(makeTranslator(labels, { isolate: true })("0.5 m string")).toBe(`${LRI}0.5 m${PDI} ڈوری`);
+    expect(makeTranslator(labels)("0.5 m string")).toBe("0.5 m ڈوری");
+  });
+  it("is applied to Urdu lesson text but not to formulas or Spanish", () => {
+    const pendulum = TOURS.find((t) => t.id === "simple-pendulum")!;
+    const ur = tourIn(pendulum, "ur").tour;
+    const length = ur.steps.find((s) => s.id === "length")!;
+    expect(length.beats[0].text).toContain(`${LRI}0.5 m${PDI}`);
+    for (const s of ur.steps) if (s.law) expect(s.law.latex).not.toMatch(/[\u2066-\u2069]/);
+    const es = tourIn(pendulum, "es").tour;
+    expect(JSON.stringify(es)).not.toMatch(/[\u2066-\u2069]/);
   });
 });

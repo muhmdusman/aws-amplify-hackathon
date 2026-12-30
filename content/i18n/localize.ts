@@ -4,6 +4,41 @@ import type { TourText } from "./types";
 
 const pick = <T,>(a: T[] | undefined, i: number, fallback: T): T => (a && a[i] !== undefined ? a[i] : fallback);
 
+/**
+ * Every string a student reads in a tour, passed through f. Formulas
+ * (latex, symbol tex) and the spoken form of a law are left alone.
+ */
+export function mapTourText(tour: Tour, f: (s: string) => string): Tour {
+  const opt = (s: string | undefined) => (s === undefined ? s : f(s));
+  return {
+    ...tour,
+    title: f(tour.title),
+    blurb: f(tour.blurb),
+    simplifications: tour.simplifications.map(f),
+    steps: tour.steps.map((step) => ({
+      ...step,
+      title: f(step.title),
+      alt: f(step.alt),
+      beats: step.beats.map((b) => ({ ...b, text: f(b.text) })),
+      terms: step.terms.map((t) => ({ ...t, word: f(t.word), meaning: f(t.meaning) })),
+      example: opt(step.example),
+      misconception: step.misconception && { wrong: f(step.misconception.wrong), right: f(step.misconception.right) },
+      law: step.law && {
+        ...step.law,
+        words: f(step.law.words),
+        note: opt(step.law.note),
+        symbols: step.law.symbols.map((s) => ({ ...s, name: f(s.name), meaning: f(s.meaning) })),
+      },
+      examples: step.examples?.map((e) => ({ title: f(e.title), text: f(e.text) })),
+      controls: step.controls?.map((c) => (c.kind === "choice" ? { ...c, label: f(c.label), options: c.options.map((o) => ({ ...o, label: f(o.label) })) } : { ...c, label: f(c.label) })),
+      suggestion: opt(step.suggestion),
+      goals: step.goals?.map((g) => ({ ...g, text: f(g.text) })),
+      takeaways: step.takeaways?.map(f),
+      quiz: step.quiz && { ...step.quiz, question: f(step.quiz.question), options: step.quiz.options.map((o) => ({ ...o, text: f(o.text) })), why: f(step.quiz.why) },
+    })),
+  };
+}
+
 export function localizeTour(tour: Tour, text: TourText | undefined): Tour {
   if (!text) return tour;
   return {
