@@ -10,11 +10,12 @@ import { Line } from "@react-three/drei/core/Line";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { autoView, clamp, cueTime, fitCamera, isVisible, matchesAny } from "../engine";
+import { autoView, cueTime, fitCamera, isVisible, matchesAny } from "../engine";
 import { getScene } from "../scenes";
 import { StageContext, useStage, useStageApi, type StageStore } from "../stage";
 import type { Prim } from "../types";
 import { useColors, type Colors } from "./colors";
+import { placeLabels } from "./labels";
 
 type Updater = (p: Prim, vis: boolean, dim: boolean, hl: number) => void;
 type Registry = Map<string, Updater>;
@@ -61,49 +62,53 @@ function applyLook(mat: THREE.MeshStandardMaterial, dim: boolean, hl: number, gr
 }
 
 const LABEL_CLASS =
-  "absolute start-0 top-0 whitespace-nowrap rounded-full border-2 bg-surface px-2 py-0.5 text-[13px] font-semibold leading-tight text-ink shadow-lab will-change-transform";
+  "absolute start-0 top-0 whitespace-nowrap rounded-full border-2 bg-surface px-2 py-0.5 text-[12px] font-semibold leading-tight text-ink shadow-lab will-change-transform sm:text-[13px]";
 
 /**
  * Labels live in one plain DOM layer over the canvas (no nested React roots).
- * Each frame the driver projects anchors to screen space and clamps them
- * inside the canvas, so labels are never cut off at the edges.
+ * Each frame the driver projects anchors to screen space; placeLabels keeps
+ * them inside the canvas, hides ones anchored far off-screen and stops them
+ * overlapping, so labels are never cut off at the edges.
  */
 export class LabelLayer {
   private els = new Map<string, HTMLSpanElement>();
-  private used = new Set<string>();
+  private pending: { id: string; x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
   private hostEl: HTMLDivElement | null = null;
   attach(el: HTMLDivElement | null) {
     this.hostEl = el;
   }
-  private host() {
-    return this.hostEl;
-  }
   begin() {
-    this.used.clear();
+    this.pending = [];
   }
-  place(id: string, x: number, y: number, text: string, color: string, dim: boolean, w: number, h: number) {
-    const host = this.host();
+  place(id: string, x: number, y: number, text: string, color: string, dim: boolean, priority: number) {
+    this.pending.push({ id, x, y, text, color, dim, priority });
+  }
+  end(width: number, height: number) {
+    const host = this.hostEl;
     if (!host) return;
-    let el = this.els.get(id);
-    if (!el) {
-      el = document.createElement("span");
-      el.className = LABEL_CLASS;
-      host.appendChild(el);
-      this.els.set(id, el);
+    const boxes = this.pending.map((p) => {
+      let el = this.els.get(p.id);
+      if (!el) {
+        el = document.createElement("span");
+        el.className = LABEL_CLASS;
+        host.appendChild(el);
+        this.els.set(p.id, el);
+      }
+      if (el.textContent !== p.text) el.textContent = p.text;
+      el.style.borderColor = p.color;
+      el.style.opacity = p.dim ? "0.45" : "1";
+      return { id: p.id, x: p.x, y: p.y, w: el.offsetWidth || 60, h: el.offsetHeight || 22, priority: p.priority };
+    });
+    const placed = new Map(placeLabels(boxes, width, height).map((q) => [q.id, q]));
+    for (const [id, el] of this.els) {
+      const q = placed.get(id);
+      if (!q) {
+        el.style.display = "none";
+        continue;
+      }
+      el.style.display = "";
+      el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
     }
-    this.used.add(id);
-    if (el.textContent !== text) el.textContent = text;
-    el.style.borderColor = color;
-    el.style.opacity = dim ? "0.45" : "1";
-    el.style.display = "";
-    const bw = el.offsetWidth || 60;
-    const bh = el.offsetHeight || 22;
-    const cx = clamp(x - bw / 2, 4, Math.max(4, w - bw - 4));
-    const cy = clamp(y - bh / 2, 4, Math.max(4, h - bh - 4));
-    el.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
-  }
-  end() {
-    for (const [id, el] of this.els) if (!this.used.has(id)) el.style.display = "none";
   }
   clear() {
     for (const el of this.els.values()) el.remove();
@@ -424,11 +429,13 @@ function Driver({ store, registry, labels, colors }: { store: StageStore; regist
         if (projected.z < 1) {
           const text = p.k === "label" ? p.text : (p as { label?: string }).label ?? "";
           const color = "tone" in p && p.tone ? colors.tone[p.tone] : colors.line;
-          labels.place(p.id, (projected.x * 0.5 + 0.5) * size.width, (-projected.y * 0.5 + 0.5) * size.height, text, color, hlOn && !isHl, size.width, size.height);
+          // Highlighted labels first, then force/velocity arrow labels, then names.
+          const priority = (isHl ? 10 : 0) + (p.k === "arrow" ? 3 : p.always ? 1 : 2);
+          labels.place(p.id, (projected.x * 0.5 + 0.5) * size.width, (-projected.y * 0.5 + 0.5) * size.height, text, color, hlOn && !isHl, priority);
         }
       }
     }
-    labels.end();
+    labels.end(size.width, size.height);
     const now = performance.now();
     if (f.readouts && now - lastPush.current > 120) {
       lastPush.current = now;

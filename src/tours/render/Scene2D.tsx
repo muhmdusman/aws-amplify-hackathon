@@ -5,11 +5,12 @@
  * and as the complete fallback when WebGL is unavailable.
  */
 import { useEffect, useRef } from "react";
-import { autoView, clamp, cueTime, isVisible, matchesAny, project2D } from "../engine";
+import { autoView, cueTime, isVisible, matchesAny, project2D } from "../engine";
 import { getScene } from "../scenes";
 import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
 import { readColors, type Colors } from "./colors";
+import { placeLabels } from "./labels";
 
 interface Cam {
   cx: number;
@@ -122,7 +123,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
   const hl = s.highlight;
   const pulse = s.reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(time * 4);
   const list = prims.filter((p) => isVisible(p, s.show)).sort((a, b) => ORDER[a.k] - ORDER[b.k] || depth(a) - depth(b));
-  const labels: { x: number; y: number; text: string; color: string; dim: boolean }[] = [];
+  const labels: { x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
   for (const p of list) {
     const isHl = hl.length > 0 && matchesAny(p, hl);
     const dim = hl.length > 0 && !isHl && p.k !== "ground" && p.k !== "label";
@@ -266,7 +267,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
         const bw = p.value * p.scale * cam.scale;
         ctx.fillStyle = tone;
         ctx.fillRect(Math.min(x, x + bw), y - 6, Math.abs(bw), 12);
-        if (p.label) labels.push({ x: x + bw / 2, y: y - 18, text: p.label, color: tone, dim });
+        if (p.label) labels.push({ x: x + bw / 2, y: y - 18, text: p.label, color: tone, dim, priority: isHl ? 12 : 2 });
         break;
       }
       case "arrow": {
@@ -278,13 +279,13 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
           const dx = b[0] - a[0];
           const dy = b[1] - a[1];
           const len = Math.hypot(dx, dy) || 1;
-          labels.push({ x: b[0] + (dx / len) * 14 - (dy / len) * 12, y: b[1] + (dy / len) * 14 + (dx / len) * 12, text: p.label, color: tone, dim });
+          labels.push({ x: b[0] + (dx / len) * 14 - (dy / len) * 12, y: b[1] + (dy / len) * 14 + (dx / len) * 12, text: p.label, color: tone, dim, priority: isHl ? 13 : 3 });
         }
         break;
       }
       case "label": {
         const [x, y] = P(p.p);
-        labels.push({ x, y, text: p.text, color: p.tone ? tone : c.ink, dim });
+        labels.push({ x, y, text: p.text, color: p.tone ? tone : c.ink, dim, priority: isHl ? 11 : p.always ? 1 : 2 });
         break;
       }
       case "plot":
@@ -293,12 +294,15 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
     }
     ctx.restore();
   }
-  // Labels last, clamped inside the canvas so they are never cut off.
-  ctx.font = font(600, 13);
-  for (const l of labels) {
+  // Labels last: hidden if far off-canvas, kept inside the canvas, never overlapping.
+  ctx.font = font(600, w < 500 ? 12 : 13);
+  const placed = new Map(placeLabels(labels.map((l, i) => ({ id: String(i), x: l.x, y: l.y, w: ctx.measureText(l.text).width + 12, h: 22, priority: l.priority })), w, h).map((q) => [q.id, q]));
+  labels.forEach((l, i) => {
+    const q = placed.get(String(i));
+    if (!q) return;
     const tw = ctx.measureText(l.text).width + 12;
-    const x = clamp(l.x - tw / 2, 4, w - tw - 4);
-    const y = clamp(l.y - 11, 4, h - 26);
+    const x = q.x;
+    const y = q.y;
     ctx.globalAlpha = l.dim ? 0.45 : 1;
     ctx.fillStyle = c.surface0;
     roundRect(ctx, x, y, tw, 22, 11);
@@ -308,7 +312,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
     ctx.stroke();
     ctx.fillStyle = c.ink;
     ctx.fillText(l.text, x + 6, y + 15);
-  }
+  });
   ctx.globalAlpha = 1;
 }
 
