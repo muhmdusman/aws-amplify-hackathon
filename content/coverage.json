@@ -8,7 +8,7 @@
     { "id": "newtons-third-law", "title": "Newton's third law", "unit": "newton", "grades": ["9", "10"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "newtons-third-law" },
     { "id": "mass-and-weight", "title": "Mass and weight", "unit": "everyday", "grades": ["8", "9"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "mass-and-weight" },
     { "id": "friction", "title": "Friction", "unit": "everyday", "grades": ["9", "10"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "friction" },
-    { "id": "springs-and-stretching", "title": "Springs and stretching", "unit": "oscillations", "grades": ["9", "10"], "subject": "physics", "kind": "tour", "status": "built", "lessonId": "springs-and-stretching" },
+    { "id": "springs-and-stretching", "title": "Springs and stretching", "unit": "oscillations", "grades": ["9", "10"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "springs-and-stretching" },
     { "id": "simple-pendulum", "title": "The simple pendulum", "unit": "oscillations", "grades": ["9", "10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "simple-pendulum" },
     { "id": "momentum-and-collisions", "title": "Momentum and collisions", "unit": "motion", "grades": ["9", "10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "momentum-and-collisions" },
     { "id": "circular-motion", "title": "Circular motion", "unit": "motion", "grades": ["10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "circular-motion" },

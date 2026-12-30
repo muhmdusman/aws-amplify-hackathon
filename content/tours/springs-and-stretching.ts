@@ -15,7 +15,7 @@ export const springsAndStretching: TourInput = {
   grades: ["9", "10"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "springs",
   illustration: "spring",
   simplifications: ["Spring has no mass", "The bounce dies away quickly", "Slotted masses are 100 g each", "The bend at 4 N is an example value"],
