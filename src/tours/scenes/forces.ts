@@ -59,9 +59,9 @@ export const forcesScene: SceneDef = {
   plane: "xy",
   defaults: { left: 3, right: 7 },
   cues: {
-    push: { duration: 3.4, hold: 1 },
-    pull: { duration: 3.4, hold: 1 },
-    stop: { duration: 3, hold: 1 },
+    push: { duration: 4.6, hold: 1 },
+    pull: { duration: 4.4, hold: 1 },
+    stop: { duration: 4, hold: 1 },
     balanced: { duration: 3, hold: 0.5 },
     unbalanced: { duration: 2.4, hold: 1 },
     try: { duration: 5, hold: 1 },
@@ -73,8 +73,11 @@ export const forcesScene: SceneDef = {
   },
   frame(t, p, cue): Frame {
     if (cue === "push" || cue === "pull") {
-      const s = pulse(t, 8, 0.5, -2.2, 0.5);
       const push = cue === "push";
+      // Slow enough to read along: the push starts after a pause and lasts 1.2 s;
+      // the pull is gentler and lasts 3 s, while the arrow is being explained.
+      const [F, dur, t0] = push ? [4, 1.2, 1.6] : [2, 3, 0.6];
+      const s = pulse(t, F, dur, -2.2, t0);
       const prims: Prim[] = [
         ...world(),
         ...boxPrims(s.x, s.v),
@@ -82,23 +85,26 @@ export const forcesScene: SceneDef = {
         { k: "rod", id: "rope", a: [s.x + HALF, H * 0.5, 0], b: [s.x + HALF + 1.0, H * 0.5, 0], tone: "rope", r: 0.014, tags: ["ropes"], hide: push },
         arrow("pull", [s.x + HALF + 0.05, H * 0.5 + 0.16, 0], [0.6, 0, 0], "force", "pull", ["pull"], push || !s.acting),
       ];
-      return { prims, readouts: { net: s.acting ? 8 : 0, a: s.acting ? 4 : 0, v: s.v } };
+      return { prims, readouts: { net: s.acting ? F : 0, a: s.acting ? F / M : 0, v: s.v } };
     }
     if (cue === "stop") {
-      // Moving right at 2 m/s; a 8 N push from the front slows it to rest in 0.5 s.
+      // Moving right at 2 m/s; then a push from the front slows it to rest.
+      // A 4 N push on the front (2 m/s² on 2 kg) for 1 s, slow enough to watch.
       const v0 = 2;
-      const t0 = 0.8;
+      const t0 = 1.8;
+      const dec = 2;
+      const stopT = v0 / dec;
       let x = -2.2 + v0 * Math.min(t, t0);
       let v = v0;
       if (t > t0) {
-        const tt = Math.min(t - t0, 0.5);
-        x += v0 * tt - 0.5 * 4 * tt * tt;
-        v = v0 - 4 * tt;
+        const tt = Math.min(t - t0, stopT);
+        x += v0 * tt - 0.5 * dec * tt * tt;
+        v = v0 - dec * tt;
       }
-      const acting = t > t0 && t < t0 + 0.5;
+      const acting = t > t0 && t < t0 + stopT;
       return {
         prims: [...world(), ...boxPrims(x, v), arrow("brake", [x + HALF + 0.65, H * 0.5, 0], [-0.6, 0, 0], "force", "push back", ["push"], !acting)],
-        readouts: { net: acting ? -8 : 0, a: acting ? -4 : 0, v },
+        readouts: { net: acting ? -M * dec : 0, a: acting ? -dec : 0, v },
       };
     }
     if (cue === "balanced") {

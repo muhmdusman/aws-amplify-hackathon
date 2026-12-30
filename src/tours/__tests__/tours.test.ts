@@ -87,6 +87,26 @@ describe.each(TOURS.map((t) => [t.id, t] as const))("tour %s", (_id, tour) => {
     }
   });
 
+  it("draws what each sentence highlights while that sentence is read", () => {
+    const drawn = (p: Prim) => !p.hide && (p.k !== "arrow" || Math.hypot(...p.v) > 0.02);
+    const problems: string[] = [];
+    for (const s of tour.steps) {
+      const params = { ...scene.defaults, ...s.params };
+      const cue = scene.cues[s.cue];
+      const times = beatTimes(s);
+      s.beats.forEach((b, i) => {
+        if (!b.highlight?.length) return;
+        const end = i + 1 < times.length ? times[i + 1] : times[i] + 3;
+        // Shortly after the sentence starts, in the middle, and just before the next one.
+        for (const t of [Math.min(times[i] + 0.25, (times[i] + end) / 2), (times[i] + end) / 2, end - 0.05]) {
+          const prims = scene.frame(cueTime(t, cue), params, s.cue).prims;
+          for (const sel of b.highlight) if (!prims.some((p) => matches(p, sel) && drawn(p))) problems.push(`${s.id} beat ${i + 1}: "${sel}" not drawn at ${t.toFixed(2)} s`);
+        }
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
   it("keeps a stable structure within each cue and finite numbers", () => {
     for (const s of tour.steps) {
       const params = { ...scene.defaults, ...s.params };

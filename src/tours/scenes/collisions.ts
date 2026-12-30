@@ -83,10 +83,11 @@ export const collisionsScene: SceneDef = {
       const x = -2.6 + 1.5 * t;
       return {
         prims: [
-          { k: "ground", id: "track-1", x0: -END - 0.8, x1: END + 0.8, y: 0, z0: -1.25, z1: -0.25, surface: "track" },
-          { k: "ground", id: "track-2", x0: -END - 0.8, x1: END + 0.8, y: 0, z0: 0.25, z1: 1.25, surface: "track" },
-          ...cartWithBar("A", x, 1.5, 1, "a", -0.75),
-          ...cartWithBar("B", x, 1.5, 3, "b", 0.75),
+          // Lanes far enough apart that the two carts never overlap on screen.
+          { k: "ground", id: "track-1", x0: -END - 0.8, x1: END + 0.8, y: 0, z0: -1.5, z1: -0.5, surface: "track" },
+          { k: "ground", id: "track-2", x0: -END - 0.8, x1: END + 0.8, y: 0, z0: 0.5, z1: 1.5, surface: "track" },
+          ...cartWithBar("A", x, 1.5, 1, "a", -1.0),
+          ...cartWithBar("B", x, 1.5, 3, "b", 1.0),
         ],
         readouts: {},
       };

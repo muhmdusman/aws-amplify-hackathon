@@ -29,9 +29,20 @@ describe("forces (lesson 1)", () => {
     expect(f.readouts!.a).toBeCloseTo(2, 12);
     expect(at(f.prims, "box")[0]).toBeCloseTo(1, 12);
   });
+  it("push: the box speeds up only while pushed, then glides at a steady speed", () => {
+    const during = s.frame(2.2, s.defaults, "push").readouts!;
+    expect(during.net).toBe(4);
+    expect(during.a).toBeCloseTo(2, 12);
+    const v1 = s.frame(3.0, s.defaults, "push").readouts!.v;
+    expect(v1).toBeCloseTo(2.4, 12); // 2 m/s² for 1.2 s
+    expect(s.frame(3.6, s.defaults, "push").readouts!.v).toBe(v1); // no force, no change
+  });
   it("a push from the front brings a moving box to rest", () => {
     expect(s.frame(0.5, s.defaults, "stop").readouts!.v).toBe(2);
-    expect(s.frame(2.5, s.defaults, "stop").readouts!.v).toBeCloseTo(0, 12);
+    const during = s.frame(2.3, s.defaults, "stop").readouts!;
+    expect(during.net).toBe(-4);
+    expect(during.v).toBeCloseTo(1, 12); // 2 m/s minus 2 m/s² for 0.5 s
+    expect(s.frame(3.5, s.defaults, "stop").readouts!.v).toBeCloseTo(0, 12);
   });
   it("try: equal pulls never move the box", () => {
     const f = s.frame(4, { left: 5, right: 5 }, "try");
@@ -68,6 +79,20 @@ describe("third law (lesson 5)", () => {
       const s = pushApart(1.0, 24, mA, mB);
       expect(mA * s.vA + mB * s.vB).toBeCloseTo(0, 10);
     }
+  });
+  it("slow pair: both pushes stay on screen, equal and opposite, for the whole narration", () => {
+    const s = getScene("third-law");
+    for (const t of [1.0, 2.0, 2.9, 3.6]) {
+      const f = s.frame(t, s.defaults, "pair").prims;
+      const a = f.find((p) => p.id === "F-on-A");
+      const b = f.find((p) => p.id === "F-on-B");
+      if (a?.k !== "arrow" || b?.k !== "arrow") throw new Error("missing push arrows");
+      expect(a.hide).toBe(false);
+      expect(b.hide).toBe(false);
+      expect(a.v[0]).toBeCloseTo(-b.v[0], 12);
+      expect(a.v[0]).toBeLessThan(0);
+    }
+    expect(s.frame(3.8, s.defaults, "pair").readouts!.FA).toBe(0); // the push has ended
   });
   it("lighter cart moves faster: speed ratio = inverse mass ratio", () => {
     const r = getScene("third-law").frame(1.2, getScene("third-law").defaults, "unequal").readouts!;

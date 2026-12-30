@@ -2,7 +2,7 @@ import type { TourInput } from "@/tours/schema";
 
 type V3 = [number, number, number];
 const VIEW = { target: [0, 0.8, 0] as V3, radius: 4.4, w: 9.2, h: 2.1, depth: 1.2, pitch: 14 };
-const LANES = { target: [0, 0.6, 0] as V3, radius: 4.4, w: 9.2, h: 1.6, depth: 2.8, pitch: 24 };
+const LANES = { target: [0, 0.6, 0] as V3, radius: 4.4, w: 9.2, h: 1.6, depth: 3.4, pitch: 38 };
 
 export const momentumAndCollisions: TourInput = {
   id: "momentum-and-collisions",

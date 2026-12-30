@@ -47,8 +47,8 @@ export const whatIsAForce: TourInput = {
       alt: "A box sits still. A red push arrow appears behind it, and the box slides off to the right.",
       beats: [
         { text: "This box is sitting still on a smooth floor.", at: 0 },
-        { text: "A push from behind starts it moving.", at: 0.5, highlight: ["push"] },
-        { text: "Once the push stops, the box glides on across the floor.", at: 1.3, show: ["velocities"] },
+        { text: "A push from behind starts it moving.", at: 1.6, highlight: ["push"] },
+        { text: "Once the push stops, the box glides on across the floor.", at: 2.8, show: ["velocities"] },
       ],
     },
     {
@@ -60,9 +60,9 @@ export const whatIsAForce: TourInput = {
       show: ["pull", "ropes"],
       alt: "A rope pulls the box to the right. The red force arrow points the way the rope pulls.",
       beats: [
-        { text: "A pull works too. The rope pulls the box along." },
-        { text: "The red arrow shows the force. It points the way the force acts.", highlight: ["pull"] },
-        { text: "A longer arrow means a bigger force." },
+        { text: "A pull works too. The rope pulls the box along.", at: 0 },
+        { text: "The red arrow shows the force. It points the way the force acts.", at: 1.4, highlight: ["pull"] },
+        { text: "A longer arrow means a bigger force.", at: 3.0 },
       ],
     },
     {
@@ -76,9 +76,9 @@ export const whatIsAForce: TourInput = {
       alt: "A moving box slows to a stop as a red arrow pushes on its front. Its blue velocity arrow shrinks to nothing.",
       terms: [{ word: "velocity", meaning: "Speed in a particular direction. The blue arrow shows it." }],
       beats: [
-        { text: "Now the box is already moving. The blue arrow shows its velocity." },
-        { text: "A push on its front slows it down and stops it.", at: 0.8, show: ["push"] },
-        { text: "Starting, speeding up, slowing down and stopping all need a force.", at: 2.2 },
+        { text: "Now the box is already moving. The blue arrow shows its velocity.", at: 0 },
+        { text: "A push on its front slows it down and stops it.", at: 1.8, show: ["push"], highlight: ["brake", "box"] },
+        { text: "Starting, speeding up, slowing down and stopping all need a force.", at: 2.8 },
       ],
     },
     {
