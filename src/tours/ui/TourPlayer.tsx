@@ -401,14 +401,16 @@ function TryControls({ step, tryParams, onTryParams }: { step: TourStep; tryPara
       </p>
       {step.controls!.map((c) =>
         c.kind === "range" ? (
-          <label key={c.id} className="flex flex-col gap-1">
+          // The label points at the slider by id: wrapping both in one <label> labelled the <output> instead.
+          <div key={c.id} className="flex flex-col gap-1">
             <span className="flex justify-between text-[15px] font-semibold">
-              {c.label}
-              <output dir="ltr">
+              <label htmlFor={`try-${c.id}`}>{c.label}</label>
+              <output htmlFor={`try-${c.id}`} dir="ltr">
                 {params[c.id]?.toFixed(c.decimals)} {c.unit}
               </output>
             </span>
             <input
+              id={`try-${c.id}`}
               type="range"
               className="lab-range"
               min={c.min}
@@ -419,7 +421,7 @@ function TryControls({ step, tryParams, onTryParams }: { step: TourStep; tryPara
               onChange={(e) => set(c.id, Number(e.target.value))}
               aria-valuetext={`${params[c.id]?.toFixed(c.decimals)} ${c.unit}`}
             />
-          </label>
+          </div>
         ) : (
           <fieldset key={c.id}>
             <legend className="text-[15px] font-semibold">{c.label}</legend>
