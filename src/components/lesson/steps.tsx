@@ -24,6 +24,13 @@ export function HookStep({ lesson, onNext }: { lesson: Lesson; onNext: () => voi
       <button type="button" className={primaryBtn} onClick={onNext}>
         {t("hook.start")}
       </button>
+      <ol className="mt-2 flex flex-col gap-1.5 rounded-xl bg-surface-2 p-3 text-[15px]" aria-label="How this experiment works">
+        <li><strong>Predict</strong> what will happen, then see how others voted.</li>
+        <li><strong>Play</strong> with the controls and watch the scene change.</li>
+        <li><strong>Explain</strong>: drag the symbols in the equation itself.</li>
+        <li><strong>Challenge</strong>: hit a target and hold it there.</li>
+        <li><strong>Check</strong> three quick questions, with an explanation for every wrong answer.</li>
+      </ol>
     </div>
   );
 }

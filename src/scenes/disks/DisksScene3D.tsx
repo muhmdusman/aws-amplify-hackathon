@@ -24,6 +24,8 @@ function DisksContent() {
     }
     const g = new THREE.LatheGeometry(pts, 64);
     g.rotateZ(-Math.PI / 2);
+    // Draw the glass a little outside the true profile so disk sides never share its surface (no z-fighting).
+    g.scale(1, 1.035, 1.035);
     return g;
   }, []);
 
@@ -33,7 +35,7 @@ function DisksContent() {
     g.rotateZ(Math.PI / 2);
     return g;
   }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: pal.sim, roughness: 0.45, metalness: 0.05 }), [pal.sim]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: pal.sim, roughness: 0.45, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), [pal.sim]);
 
   useLayoutEffect(() => {
     const m = mesh.current;
@@ -45,7 +47,7 @@ function DisksContent() {
     const alt = new THREE.Color(pal.grab);
     m.count = list.length;
     list.forEach((d, i) => {
-      const w = (d.x1 - d.x0) * 0.94;
+      const w = (d.x1 - d.x0) * 0.92;
       mtx.makeScale(w, d.radius, d.radius).setPosition((d.x0 + d.x1) / 2, 0, 0);
       m.setMatrixAt(i, mtx);
       m.setColorAt(i, col.copy(base).lerp(alt, i % 2 ? 0.35 : 0));
@@ -63,8 +65,8 @@ function DisksContent() {
   return (
     <>
       <gridHelper args={[12, 24, pal.line, pal.line]} position={[2, -2.2, 0]} />
-      <mesh geometry={lathe}>
-        <meshStandardMaterial color={pal.accent} transparent opacity={0.18} side={THREE.DoubleSide} depthWrite={false} />
+      <mesh geometry={lathe} renderOrder={2}>
+        <meshStandardMaterial color={pal.accent} transparent opacity={0.16} side={THREE.FrontSide} depthWrite={false} />
       </mesh>
       <instancedMesh ref={mesh} args={[geo, mat, MAX]} frustumCulled={false} />
       <mesh position={[2, 0, 0]} rotation-z={Math.PI / 2}>
