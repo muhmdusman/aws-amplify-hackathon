@@ -10,7 +10,9 @@ import { getScene } from "../scenes";
 import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
 import { readColors, type Colors } from "./colors";
+import { useLang } from "@/i18n/LangProvider";
 import { wireRadius } from "./helix";
+import { translatePrims } from "./translate";
 import { labelPriority, placeLabels } from "./labels";
 
 interface Cam {
@@ -30,6 +32,12 @@ const font = (weight: number, px: number) => `${weight} ${px}px ${fontFamily()}`
 export function Scene2D({ label, pushReadouts = true }: { label: string; pushReadouts?: boolean }) {
   const api = useStageApi();
   const ref = useRef<HTMLCanvasElement>(null);
+  // Labels are drawn in the page's language; the draw loop reads the translator through a ref.
+  const { tl } = useLang();
+  const tlRef = useRef(tl);
+  useEffect(() => {
+    tlRef.current = tl;
+  }, [tl]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -78,7 +86,7 @@ export function Scene2D({ label, pushReadouts = true }: { label: string; pushRea
         cam.cy += (goal.cy - cam.cy) * k;
         cam.scale += (goal.scale - cam.scale) * k;
       }
-      draw(ctx, w, h, frame.prims, s, scene.plane, cam!, readColors(), now / 1000, memory);
+      draw(ctx, w, h, translatePrims(frame.prims, tlRef.current), s, scene.plane, cam!, readColors(), now / 1000, memory);
       if (pushReadouts && frame.readouts && now - lastPush > 120) {
         lastPush = now;
         s.set({ readouts: frame.readouts });
@@ -117,6 +125,8 @@ function depth(p: Prim): number {
 }
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[], s: StageState, plane: "xy" | "xz", cam: Cam, c: Colors, time: number, memory: Map<string, number>) {
+  // Positions below are left edges: in a right-to-left page "start" would mean the right edge.
+  ctx.textAlign = "left";
   ctx.clearRect(0, 0, w, h);
   const P = (p: V3): [number, number] => {
     const [x, y] = project2D(plane, p);
@@ -324,6 +334,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
  * their margins, fonts and tick count so they stay readable on a phone.
  */
 function drawPlot(ctx: CanvasRenderingContext2D, p: Extract<Prim, { k: "plot" }>, w: number, h: number, c: Colors) {
+  ctx.textAlign = "left";
   const small = w < 520 || h < 340;
   const bw = Math.min(w - 16, 820);
   const bh = Math.min(h - 16, 540);

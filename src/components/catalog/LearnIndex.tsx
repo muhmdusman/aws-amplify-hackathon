@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { fill } from "@/i18n";
+import { useLang } from "@/i18n/LangProvider";
 import type { CatalogItem } from "@/lessons/catalog";
+import type { LocalItem } from "@/lessons/catalog-i18n";
 import { readProgress, type Progress } from "@/lib/progress";
 import { LessonArt } from "./LessonArt";
 
@@ -36,19 +39,21 @@ export function Ring({ value, label }: { value: number; label: string }) {
 }
 
 export function StatusPill({ status }: { status: CatalogItem["status"] }) {
+  const d = useLang().dict.learn;
   return status === "verified" ? (
-    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success" title="Physics tested, and every step checked on a deployed copy of the site, on a computer and a phone">
-      Fully checked
+    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success" title={d.verifiedTitle}>
+      {d.verified}
     </span>
   ) : (
-    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Physics tested and every step reviewed; the check on a deployed copy of the site is still to come">
-      New: final review in progress
+    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title={d.builtTitle}>
+      {d.built}
     </span>
   );
 }
 
-export function LessonCard({ item, progress, number }: { item: CatalogItem; progress?: Progress[string]; number?: number }) {
+export function LessonCard({ item, progress, number }: { item: CatalogItem & { inLang?: boolean }; progress?: Progress[string]; number?: number }) {
   const v = done(progress, item);
+  const d = useLang().dict.learn;
   return (
     <Link href={item.href} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface hover:border-accent focus-visible:border-accent">
       <div className="border-b border-line bg-bg px-3 pt-2">
@@ -60,21 +65,27 @@ export function LessonCard({ item, progress, number }: { item: CatalogItem; prog
             {number !== undefined && <span className="me-1 text-ink-2" dir="ltr">{number}.</span>}
             {item.title}
           </span>
-          <Ring value={v} label={v >= 1 ? "Finished" : v > 0 ? "Started" : "Not started"} />
+          <Ring value={v} label={v >= 1 ? d.finished : v > 0 ? d.started : d.notStarted} />
         </div>
         <p className="text-[15px] text-ink-2">{item.blurb}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 text-xs text-ink-2">
-          <span dir="ltr">Grade {item.grades.length > 1 ? `${item.grades[0]}–${item.grades.at(-1)}` : item.grades[0]}</span>
+          <span>{fill(d.gradeRange, { range: item.grades.length > 1 ? `${item.grades[0]}–${item.grades.at(-1)}` : item.grades[0] })}</span>
           <span aria-hidden="true">·</span>
-          <span dir="ltr">{item.durationMin} min</span>
+          <span>{fill(d.minutes, { n: item.durationMin })}</span>
           <StatusPill status={item.status} />
+          {item.inLang === false && (
+            <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold" lang="en" dir="ltr">
+              {d.englishOnly}
+            </span>
+          )}
         </div>
       </div>
     </Link>
   );
 }
 
-export function LearnIndex({ items, units, planned, startPath }: { items: CatalogItem[]; units: Unit[]; planned: Planned[]; startPath: string[] }) {
+export function LearnIndex({ items, units, planned, startPath }: { items: (CatalogItem | LocalItem)[]; units: Unit[]; planned: Planned[]; startPath: string[] }) {
+  const d = useLang().dict.learn;
   const [grade, setGrade] = useState<string>("all");
   const [subject, setSubject] = useState<string>("all");
   const [q, setQ] = useState("");
@@ -104,9 +115,9 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
     <>
       <section aria-labelledby="start" className="mt-8 rounded-2xl border border-line bg-surface p-5">
         <h2 id="start" className="font-display text-2xl font-extrabold">
-          Start here
+          {d.start}
         </h2>
-        <p className="text-ink-2">New to physics? Follow this path. Each lesson takes under ten minutes.</p>
+        <p className="text-ink-2">{d.startNote}</p>
         <ol className="mt-4 flex flex-wrap items-center gap-2">
           {start.map((s, i) => (
             <li key={s.id} className="flex items-center gap-2">
@@ -116,7 +127,11 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
                 </span>
                 {s.title}
               </Link>
-              {i < start.length - 1 && <span aria-hidden="true" className="text-ink-2">→</span>}
+              {i < start.length - 1 && (
+                <span aria-hidden="true" className="text-ink-2 rtl:-scale-x-100">
+                  →
+                </span>
+              )}
             </li>
           ))}
         </ol>
@@ -124,29 +139,29 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
 
       <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-2">
-          <div role="radiogroup" aria-label="Grade" className="flex flex-wrap gap-1">
+          <div role="radiogroup" aria-label={d.grade} className="flex flex-wrap gap-1">
             {["all", ...GRADES].map((g) => (
               <button key={g} type="button" role="radio" aria-checked={grade === g} onClick={() => setGrade(g)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${grade === g ? "bg-accent text-accent-ink" : "border border-line bg-surface"}`}>
-                {g === "all" ? "All grades" : `Grade ${g}`}
+                {g === "all" ? d.allGrades : fill(d.gradeN, { g })}
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink-2">Grade 8 is about age 13 to 14; grade 12 is about 17 to 18.</p>
-          <div role="radiogroup" aria-label="Subject" className="flex flex-wrap gap-1">
+          <p className="text-xs text-ink-2">{d.gradeHint}</p>
+          <div role="radiogroup" aria-label={d.subject} className="flex flex-wrap gap-1">
             {["all", "physics", "maths"].map((s) => (
               <button key={s} type="button" role="radio" aria-checked={subject === s} onClick={() => setSubject(s)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${subject === s ? "bg-accent text-accent-ink" : "border border-line bg-surface"}`}>
-                {s === "all" ? "All subjects" : s === "maths" ? "Maths" : "Physics"}
+                {s === "all" ? d.allSubjects : s === "maths" ? d.maths : d.physics}
               </button>
             ))}
           </div>
         </div>
         <label className="flex flex-col gap-1 text-sm font-semibold lg:w-80">
-          Find a lesson
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try “friction” or “pendulum”" className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base font-normal" />
+          {d.find}
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={d.findHint} className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base font-normal" />
         </label>
       </div>
       <p className="mt-3 text-sm text-ink-2" aria-live="polite">
-        {filtering ? `${filtered.length} lessons match` : `${items.length} lessons in ${units.length} units`}
+        {filtering ? fill(d.match, { n: filtered.length }) : fill(d.count, { n: items.length, units: units.length })}
       </p>
 
       {units.map((u) => {
@@ -157,7 +172,7 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
             <h2 id={`unit-${u.id}`} className="flex items-baseline gap-3 font-display text-2xl font-extrabold">
               <span className="text-ink-2" dir="ltr">{String(u.n).padStart(2, "0")}</span> {u.title}
             </h2>
-            {u.id === "advanced" && <p className="text-ink-2">The original Nodal experiments, for Grades 11–12. They start with a puzzle and expect some algebra.</p>}
+            {u.id === "advanced" && <p className="text-ink-2">{d.advancedNote}</p>}
             <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((i) => (
                 <li key={i.id}>
@@ -168,13 +183,14 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
           </section>
         );
       })}
-      {filtered.length === 0 && <p className="mt-8 rounded-2xl border border-dashed border-line p-6 text-center text-ink-2">No lessons match. Try another class, or clear the search.</p>}
+      {filtered.length === 0 && <p className="mt-8 rounded-2xl border border-dashed border-line p-6 text-center text-ink-2">{d.none}</p>}
 
+      {planned.length > 0 && (
       <section id="coming-next" aria-labelledby="next" className="mt-12">
         <h2 id="next" className="font-display text-2xl font-extrabold">
-          Coming next
+          {d.comingNext}
         </h2>
-        <p className="text-ink-2">Not built yet. Listed so you can see exactly what exists today.</p>
+        <p className="text-ink-2">{d.comingNote}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {planned.map((c) => (
             <li key={c.id} className="rounded-full border border-dashed border-line px-3 py-1 text-sm text-ink-2">
@@ -183,6 +199,7 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
           ))}
         </ul>
       </section>
+      )}
     </>
   );
 }

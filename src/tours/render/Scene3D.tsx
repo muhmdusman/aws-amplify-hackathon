@@ -15,6 +15,8 @@ import { getScene } from "../scenes";
 import { StageContext, useStage, useStageApi, type StageStore } from "../stage";
 import type { Prim } from "../types";
 import { useColors, type Colors } from "./colors";
+import { useLang } from "@/i18n/LangProvider";
+import { identity, type Translate } from "@/i18n/labels";
 import { helixIndex, helixVertexCount, wireRadius, writeHelix } from "./helix";
 import { labelPriority, placeLabels } from "./labels";
 
@@ -70,8 +72,9 @@ function applyArrowLook(mat: THREE.MeshStandardMaterial, dim: boolean, hl: numbe
   else mat.emissive.setRGB(0, 0, 0);
 }
 
+// Positions are measured from the canvas's left edge, so labels anchor at left-0 even on right-to-left pages.
 const LABEL_CLASS =
-  "absolute start-0 top-0 whitespace-nowrap rounded-full border-2 bg-surface px-2 py-0.5 text-[12px] font-semibold leading-tight text-ink shadow-lab will-change-transform sm:text-[13px]";
+  "absolute left-0 top-0 whitespace-nowrap rounded-full border-2 bg-surface px-2 py-0.5 text-[12px] font-semibold leading-tight text-ink shadow-lab will-change-transform sm:text-[13px]";
 
 /**
  * Labels live in one plain DOM layer over the canvas (no nested React roots).
@@ -90,6 +93,11 @@ interface LabelEl {
 }
 
 export class LabelLayer {
+  /** Puts label text into the page's language (scene code writes English). */
+  private translate: Translate = identity;
+  setTranslate(t: Translate) {
+    this.translate = t;
+  }
   private els = new Map<string, LabelEl>();
   private pending: { id: string; x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
   private hostEl: HTMLDivElement | null = null;
@@ -107,7 +115,7 @@ export class LabelLayer {
     this.pending = [];
   }
   place(id: string, x: number, y: number, text: string, color: string, dim: boolean, priority: number) {
-    this.pending.push({ id, x, y, text, color, dim, priority });
+    this.pending.push({ id, x, y, text: this.translate(text), color, dim, priority });
   }
   /**
    * Writes, then one batched read, then writes: at most one layout per frame,
@@ -597,6 +605,10 @@ export default function Scene3D({ label, active, onReady, onLost }: Scene3DProps
   const orbit = useStage((s) => s.orbit);
   const c = useColors();
   const [labels] = useState(() => new LabelLayer());
+  const { tl } = useLang();
+  useEffect(() => {
+    labels.setTranslate(tl);
+  }, [labels, tl]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     labels.attach(host);

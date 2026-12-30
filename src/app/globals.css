@@ -109,8 +109,8 @@
   --color-success: var(--success);
   --color-warn: var(--warn);
   --color-glass: var(--glass);
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
+  --font-display: var(--font-bricolage), var(--font-urdu), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
+  --font-sans: var(--font-atkinson), var(--font-urdu), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI Symbol", "Cambria Math", "STIX Two Math", KaTeX_Main, "DejaVu Sans", sans-serif;
   --shadow-lab: var(--shadow);
 }
 
@@ -124,6 +124,17 @@ body {
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 1;
   min-height: 100dvh;
+}
+
+/* Urdu's Nastaliq script is tall: give its lines more room, including where a utility sets tight leading. */
+html:lang(ur) body {
+  line-height: 1.9;
+}
+html:lang(ur) :is(.leading-tight, .leading-snug, .leading-none, [class*="leading-["]) {
+  line-height: 1.65;
+}
+html:lang(ur) .leading-relaxed {
+  line-height: 2;
 }
 
 /* Graph-paper ground used behind content sections. */

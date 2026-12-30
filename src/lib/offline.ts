@@ -13,6 +13,8 @@ export function offlinePages(tourSlugs: string[]): string[] {
 
 export interface SavedCopy {
   build: string;
+  /** The language saved besides English. */
+  lang?: string;
   pages: string[];
   savedAt: number;
 }
@@ -70,13 +72,13 @@ async function talk(message: object, onProgress?: (done: number, total: number) 
  * files, including code loaded later (the 3D view); files this page has
  * already loaded are sent along too.
  */
-export async function saveForOffline(onProgress?: (done: number, total: number) => void): Promise<boolean> {
+export async function saveForOffline(lang: string, onProgress?: (done: number, total: number) => void): Promise<boolean> {
   const extra = performance
     .getEntriesByType("resource")
     .map((e) => new URL(e.name))
     .filter((u) => u.origin === window.location.origin && u.pathname.startsWith("/_next/static/"))
     .map((u) => u.pathname);
-  const reply = await talk({ type: "save", build: BUILD, extra }, onProgress);
+  const reply = await talk({ type: "save", build: BUILD, extra, lang }, onProgress);
   window.dispatchEvent(new Event("nodal:offline"));
   return reply.type === "saved";
 }

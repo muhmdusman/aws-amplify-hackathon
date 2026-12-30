@@ -1,6 +1,5 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { t } from "@/lib/i18n";
 
 function subscribe(cb: () => void) {
   const obs = new MutationObserver(cb);
@@ -9,7 +8,7 @@ function subscribe(cb: () => void) {
 }
 const getTheme = () => document.documentElement.dataset.theme ?? "light";
 
-export function ThemeToggle() {
+export function ThemeToggle({ toDark, toLight }: { toDark: string; toLight: string }) {
   const theme = useSyncExternalStore(subscribe, getTheme, () => "light");
   const next = theme === "dark" ? "light" : "dark";
   return (
@@ -22,7 +21,7 @@ export function ThemeToggle() {
         } catch {}
       }}
       className="grid h-9 w-9 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
-      aria-label={next === "dark" ? t("nav.theme.dark") : t("nav.theme.light")}
+      aria-label={next === "dark" ? toDark : toLight}
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
         {theme === "dark" ? (

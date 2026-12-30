@@ -1,15 +1,18 @@
+/** The home page in a language (the English page and the translated ones share this). */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CradleHero } from "@/components/home/CradleHero";
 import { LessonArt } from "@/components/catalog/LessonArt";
 import { StatusPill } from "@/components/catalog/LearnIndex";
-import { CATALOG } from "@/lessons/catalog";
+import { getDict, langPath, PREFIXED, type Lang } from "@/i18n";
+import { catalogIn } from "@/lessons/catalog-i18n";
 
-const PATH = [
-  { title: "Forces", href: "/learn/what-is-a-force", art: "forces", note: "Pushes, pulls and the forces around you" },
-  { title: "Newton's laws", href: "/learn/newtons-first-law", art: "carts", note: "Why things start, stop and speed up" },
-  { title: "Pendulum", href: "/learn/simple-pendulum", art: "pendulum", note: "What sets the time of a swing" },
-  { title: "Momentum", href: "/learn/momentum-and-collisions", art: "collision", note: "What happens when things collide" },
-];
+export function homeMetadata(lang: Lang): Metadata {
+  const d = getDict(lang).home;
+  const languages: Record<string, string> = { en: "/", "x-default": "/" };
+  for (const l of PREFIXED) languages[l] = langPath(l, "/");
+  return { title: { absolute: `Nodal: ${d.title}` }, description: d.lead, alternates: { canonical: langPath(lang, "/"), languages } };
+}
 
 function Picture({ kind }: { kind: "watch" | "understand" | "try" }) {
   if (kind === "watch")
@@ -53,33 +56,42 @@ function Picture({ kind }: { kind: "watch" | "understand" | "try" }) {
   );
 }
 
-export default function Home() {
-  const tours = CATALOG.filter((c) => c.kind === "tour");
+export function HomePage({ lang }: { lang: Lang }) {
+  const d = getDict(lang).home;
+  const items = catalogIn(lang);
+  const tours = items.filter((c) => c.kind === "tour");
+  const href = (id: string) => items.find((i) => i.id === id)?.href ?? "/learn";
+  const PATH = [
+    { title: d.pathForces, href: href("what-is-a-force"), art: "forces", note: d.pathForcesNote },
+    { title: d.pathNewton, href: href("newtons-first-law"), art: "carts", note: d.pathNewtonNote },
+    { title: d.pathPendulum, href: href("simple-pendulum"), art: "pendulum", note: d.pathPendulumNote },
+    { title: d.pathMomentum, href: href("momentum-and-collisions"), art: "collision", note: d.pathMomentumNote },
+  ];
   return (
     <main id="main">
       <section className="paper border-b border-line">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:py-16">
           <div className="flex flex-col gap-5">
-            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Understand science by watching it work</h1>
-            <p className="max-w-xl text-lg text-ink-2">Short guided lessons that explain an idea step by step while you watch it happen. Then you change it yourself.</p>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{d.title}</h1>
+            <p className="max-w-xl text-lg text-ink-2">{d.lead}</p>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/learn/newtons-first-law" className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-7 text-lg font-bold text-accent-ink shadow-lab hover:opacity-90">
-                Start with Newton&apos;s laws
+              <Link href={href("newtons-first-law")} className="inline-flex min-h-14 items-center rounded-2xl bg-accent px-7 text-lg font-bold text-accent-ink shadow-lab hover:opacity-90">
+                {d.start}
               </Link>
-              <Link href="/learn" className="font-semibold text-accent underline underline-offset-4">
-                See all lessons
+              <Link href={langPath(lang, "/learn")} className="font-semibold text-accent underline underline-offset-4">
+                {d.all}
               </Link>
             </div>
           </div>
           <div className="h-[340px] overflow-hidden rounded-3xl border border-line bg-surface shadow-lab sm:h-[420px]">
-            <CradleHero />
+            <CradleHero label={d.cradle} />
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12" aria-labelledby="path">
         <h2 id="path" className="font-display text-3xl font-extrabold">
-          A path through physics
+          {d.path}
         </h2>
         <ol className="relative mt-6 grid gap-4 md:grid-cols-4">
           <span aria-hidden="true" className="absolute inset-x-8 top-14 hidden h-0.5 bg-line md:block" />
@@ -101,14 +113,14 @@ export default function Home() {
       <section className="border-y border-line bg-surface" aria-labelledby="how">
         <div className="mx-auto max-w-7xl px-4 py-12">
           <h2 id="how" className="font-display text-3xl font-extrabold">
-            How a guided tour works
+            {d.how}
           </h2>
           <ol className="mt-6 grid gap-6 md:grid-cols-3">
             {(
               [
-                { k: "watch", t: "Watch", d: "Each step says one thing, and the scene shows it at the same moment. Pause, replay or slow it down." },
-                { k: "understand", t: "Understand", d: "Words first, then the rule. Every symbol is explained and lights up in the scene." },
-                { k: "try", t: "Try", d: "Move the sliders and see the result straight away. Then a short recap." },
+                { k: "watch", t: d.watch, d: d.watchNote },
+                { k: "understand", t: d.understand, d: d.understandNote },
+                { k: "try", t: d.try, d: d.tryNote },
               ] as const
             ).map((s, i) => (
               <li key={s.k} className="flex flex-col gap-2">
@@ -127,10 +139,10 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-12" aria-labelledby="lessons">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="lessons" className="font-display text-3xl font-extrabold">
-            Lessons
+            {d.lessons}
           </h2>
-          <Link href="/learn" className="font-semibold text-accent underline underline-offset-4">
-            All lessons and filters
+          <Link href={langPath(lang, "/learn")} className="font-semibold text-accent underline underline-offset-4">
+            {d.allAndFilters}
           </Link>
         </div>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -154,20 +166,21 @@ export default function Home() {
       <section className="border-t border-line bg-surface" aria-labelledby="why">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 md:grid-cols-[1fr_2fr]">
           <h2 id="why" className="font-display text-3xl font-extrabold">
-            Why we built this
+            {d.why}
           </h2>
           <div className="flex flex-col gap-3 text-lg text-ink-2">
-            <p>Many students meet forces and motion as words and formulas to memorise, often without a lab to try anything. The ideas never get a chance to make sense.</p>
-            <p>Nodal shows each idea happening, explains it in plain words, and then hands over the controls. It is free, has no ads or trackers, and works without an account.</p>
+            <p>{d.why1}</p>
+            <p>{d.why2}</p>
+            <p>{d.free}</p>
           </div>
         </div>
       </section>
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-2">
-          <p>Nodal is free and open source (Apache-2.0). Built on AWS Amplify.</p>
+          <p>{d.footer}</p>
           <Link href="/about" className="underline">
-            How we check the science, privacy, and sources
+            {d.footerLink}
           </Link>
         </div>
       </footer>
