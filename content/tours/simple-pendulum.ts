@@ -33,16 +33,16 @@ export const simplePendulum: TourInput = {
       show: ["lbl-*"],
       alt: "A weight on a string hangs from a stand and swings gently. Labels point to the pivot, the string and the bob.",
       terms: [
-        { word: "pendulum", meaning: "A weight on a string or rod that swings back and forth." },
-        { word: "bob", meaning: "The weight at the end of a pendulum." },
+        { word: "pendulum", meaning: "A heavy object on a string or rod that swings back and forth." },
+        { word: "bob", meaning: "The heavy ball at the end of a pendulum." },
         { word: "pivot", meaning: "The fixed point the pendulum hangs from." },
       ],
       beats: [
-        { text: "A pendulum is a weight on a string that swings back and forth." },
-        { text: "The weight at the end is the bob. It hangs from a fixed point, the pivot.", highlight: ["bob", "pivot"] },
+        { text: "A pendulum is a heavy ball on a string. It swings back and forth." },
+        { text: "The ball at the end is the bob. It hangs from a fixed point, the pivot.", highlight: ["bob", "pivot"] },
         { text: "The pendulum swings steadily, again and again, as long as nothing stops it." },
       ],
-      example: "A playground swing is a pendulum. So is the swinging weight inside an old grandfather clock.",
+      example: "A playground swing is a pendulum. So is the long swinging rod inside an old grandfather clock.",
     },
     {
       id: "see",
@@ -120,6 +120,7 @@ export const simplePendulum: TourInput = {
       beats: [
         { text: "Now the strings are different: 0.5 m and 2 m." },
         { text: "The long pendulum takes twice as long for each swing.", highlight: ["pend-B"] },
+        { text: "Why? At the same angle, gravity pulls both bobs back just as hard. But the long one has farther to travel.", highlight: ["pend-B"] },
         { text: "Four times the length gives twice the period." },
       ],
     },

@@ -133,7 +133,7 @@ export const whatIsAForce: TourInput = {
       readouts: ["net"],
       alt: "The box with a 4 newton pull left, an 8 newton pull right and a 4 newton net force arrow.",
       beats: [
-        { text: "Forces along a line add up like numbers with a direction." },
+        { text: "Add the forces pointing one way. Take away the ones pointing the other way." },
         { text: "Here: 8 newtons right minus 4 newtons left leaves 4 newtons right." },
         { text: "A net force of zero means the forces are balanced." },
       ],
@@ -160,7 +160,7 @@ export const whatIsAForce: TourInput = {
       beats: [{ text: "Balanced and unbalanced forces are everywhere." }],
       examples: [
         { title: "Tug of war", text: "If both teams pull equally, the rope stays put. When one team pulls harder, the rope moves their way." },
-        { title: "Braking a bike", text: "The brakes push back on the wheels. That force slows the bike and stops it." },
+        { title: "Braking a bike", text: "The brakes grip the wheels. That makes a force against the motion, which slows the bike and stops it." },
         { title: "Hanging a picture", text: "Gravity pulls the picture down and the hook pulls it up. The forces balance, so it stays still." },
       ],
     },

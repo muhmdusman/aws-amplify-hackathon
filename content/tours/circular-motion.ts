@@ -79,7 +79,7 @@ export const circularMotion: TourInput = {
       beats: [
         { text: "Watch what happens if we cut the string.", at: 0 },
         { text: "The ball flies off in a straight line, the way it was heading.", at: 1.9, highlight: ["ball"] },
-        { text: "It doesn't fly straight outward. With no force, it just keeps going straight.", at: 2.6 },
+        { text: "It doesn't fly straight outward. Nothing pulls it sideways any more, so it just keeps going straight.", at: 2.6 },
       ],
       misconception: {
         wrong: "A force throws the ball outward.",

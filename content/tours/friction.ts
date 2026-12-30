@@ -87,7 +87,8 @@ export const friction: TourInput = {
       beats: [
         { text: "This graph shows the pull and the friction as time goes on." },
         { text: "Friction rises with the pull, until it reaches its limit." },
-        { text: "Then the box slips. While it slides, friction is a little smaller. This is sliding friction." },
+        { text: "Then the box slips, and friction drops a little. This smaller friction is sliding friction." },
+        { text: "The puller then eases off to match it, so the box slides at a steady speed." },
       ],
     },
     {

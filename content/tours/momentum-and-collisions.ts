@@ -115,7 +115,7 @@ export const momentumAndCollisions: TourInput = {
       beats: [
         { text: "A light cart hits a cart three times heavier." },
         { text: "The light cart bounces back. The heavy one moves off slowly.", at: 1.4 },
-        { text: "Backward momentum counts as negative, so the total still matches.", at: 2.0, highlight: ["total"] },
+        { text: "Backward momentum counts as negative. Here, minus 1 plus 3 makes 2, the same total as before.", at: 2.0, highlight: ["total"] },
       ],
     },
     {

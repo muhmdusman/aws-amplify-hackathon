@@ -83,7 +83,7 @@ export const newtonsFirstLaw: TourInput = {
       alt: "A puck on a floor with no friction keeps sliding at the same speed. Its blue velocity arrow never changes length.",
       beats: [
         { text: "Now imagine a floor with no friction at all." },
-        { text: "After the push, no force acts on the puck." },
+        { text: "After the push, nothing pushes the puck forward or holds it back." },
         { text: "So it keeps the same speed, in a straight line, for ever." },
       ],
       misconception: {

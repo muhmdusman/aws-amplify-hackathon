@@ -61,7 +61,7 @@ export const newtonsThirdLaw: TourInput = {
       alt: "In slow motion, two red arrows of the same length push outward: one on cart A to the left, one on cart B to the right.",
       beats: [
         { text: "Here the spring pushes gently, for a whole second.", at: 0 },
-        { text: "While it does, cart B pushes cart A to the left.", at: 0.8, highlight: ["F-on-A"] },
+        { text: "While it does, cart B pushes cart A to the left, through the spring.", at: 0.8, highlight: ["F-on-A"] },
         { text: "At the same moment, cart A pushes cart B to the right.", at: 1.3, highlight: ["F-on-B"] },
         { text: "The two pushes are exactly the same size.", at: 1.7 },
       ],
@@ -111,7 +111,7 @@ export const newtonsThirdLaw: TourInput = {
       show: ["velocities"],
       alt: "The two carts pushing apart, both moved by the same spring.",
       beats: [
-        { text: "The two forces in a pair are always the same kind. Here, both are pushes from the spring." },
+        { text: "The two forces in a pair are always the same kind. Here, both are pushes through the spring." },
         { text: "Gravity works the same way. Earth pulls you down, and you pull Earth up just as hard." },
         { text: "Earth's mass is enormous, so its movement is far too tiny to notice." },
       ],

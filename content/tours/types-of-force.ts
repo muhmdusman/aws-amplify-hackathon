@@ -138,7 +138,7 @@ export const typesOfForce: TourInput = {
       beats: [
         { text: "As the parachute falls faster, the air pushes back harder. This push is air resistance.", at: 0 },
         { text: "Soon the air resistance is as big as the weight.", at: 0.5, highlight: ["D-air", "W-air"] },
-        { text: "Then the forces balance and the speed stops rising. This top speed is the terminal speed.", at: 0.95 },
+        { text: "Then the forces balance. The parachute keeps falling, but its speed stops rising. This top speed is the terminal speed.", at: 0.95 },
       ],
     },
     {

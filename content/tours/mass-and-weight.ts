@@ -98,7 +98,7 @@ export const massAndWeight: TourInput = {
       terms: [{ word: "beam balance", meaning: "A balance that compares two masses on a beam. It reads the same anywhere." }],
       beats: [
         { text: "A beam balance compares a mass with known masses." },
-        { text: "On the Moon, gravity pulls both pans less, by the same amount." },
+        { text: "On the Moon, gravity pulls on both pans six times more weakly, so they still balance." },
         { text: "So the balance still reads 1 kg. Mass doesn't change from place to place.", highlight: ["reading"] },
       ],
       misconception: {
