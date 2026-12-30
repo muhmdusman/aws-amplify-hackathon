@@ -47,8 +47,8 @@ for (const tour of TOURS) {
       if (c.kind === "range") {
         const slider = panel(page).locator('input[type="range"]').first();
         await slider.focus();
-        await page.keyboard.press("End");
-        await page.keyboard.press("ArrowLeft");
+        // Move to whichever end the slider isn't at already.
+        await page.keyboard.press(Number(await slider.inputValue()) >= c.max ? "Home" : "End");
       } else {
         await panel(page).getByRole("radio", { name: c.options.at(-1)!.label }).click();
       }
