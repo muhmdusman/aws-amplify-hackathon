@@ -6,18 +6,18 @@ import type { Lang } from "@/i18n/config";
 import type { Tour } from "@/tours/schema";
 import { TOURS } from "../tours";
 import { esLabels } from "./es/labels";
-import { whatIsAForce as esWhatIsAForce } from "./es/tours/what-is-a-force";
+import { TOURS_TEXT as esTours } from "./es/tours";
 import { localizeTour } from "./localize";
 import type { TourText } from "./types";
 import { urLabels } from "./ur/labels";
-import { whatIsAForce as urWhatIsAForce } from "./ur/tours/what-is-a-force";
+import { TOURS_TEXT as urTours } from "./ur/tours";
 
 export type { TourText } from "./types";
 
 /** By language, by tour id. */
 export const TOUR_TEXT: Record<Exclude<Lang, "en">, Record<string, TourText>> = {
-  ur: { "what-is-a-force": urWhatIsAForce },
-  es: { "what-is-a-force": esWhatIsAForce },
+  ur: urTours,
+  es: esTours,
 };
 
 export const LABELS: Record<Lang, Record<string, string>> = { en: {}, ur: urLabels, es: esLabels };
