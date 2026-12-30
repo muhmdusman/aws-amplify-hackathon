@@ -1,12 +1,15 @@
 // Visual QA: screenshot pages at desktop and mobile, light and dark, and
-// record console errors. Usage: node scripts/shoot.mjs [baseUrl] [outDir] [paths...]
+// record console errors. Usage: node scripts/shoot.mjs [baseUrl] [outDir] [paths...] [--full]
+// --full captures the whole page (names end in -full) instead of the first screen.
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
 const base = process.argv[2] ?? "http://localhost:3100";
 const out = process.argv[3] ?? "docs/evidence/screens";
-const paths = process.argv.slice(4).length ? process.argv.slice(4) : ["/", "/lesson/limits-dt"];
+const full = process.argv.includes("--full");
+const rest = process.argv.slice(4).filter((a) => a !== "--full");
+const paths = rest.length ? rest : ["/", "/lesson/limits-dt"];
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 
 fs.mkdirSync(out, { recursive: true });
@@ -23,8 +26,8 @@ for (const [vp, size] of Object.entries(VIEWPORTS)) {
       page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
       await page.goto(base + p, { waitUntil: "load" });
       await page.waitForTimeout(1500);
-      const name = `${p === "/" ? "home" : p.replace(/^\//, "").replaceAll("/", "_").replaceAll("?", "_")}-${vp}-${theme}.png`;
-      await page.screenshot({ path: path.join(out, name) });
+      const name = `${p === "/" ? "home" : p.replace(/^\//, "").replaceAll("/", "_").replaceAll("?", "_")}-${vp}-${theme}${full ? "-full" : ""}.png`;
+      await page.screenshot({ path: path.join(out, name), fullPage: full });
       report.push({ page: p, vp, theme, errors });
       await page.close();
     }
