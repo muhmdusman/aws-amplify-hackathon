@@ -18,7 +18,24 @@
   --grab: #ffd23f;
   --grab-ink: #2a2100;
   --vector-force: #d62f3b;
-  --vector-vel: #0b7fa6;
+  --vector-vel: #0b72a6;
+  --vector-acc: #0c8a4a;
+  --momentum: #7c3aed;
+  --obj-a: #e8833a;
+  --obj-b: #5b6b82;
+  --obj-c: #8a6fb0;
+  --metal: #8f9aa6;
+  --wood: #a8743f;
+  --rope: #6b5b4b;
+  --surf-ice: #cfe9f5;
+  --surf-wood: #d6b48a;
+  --surf-carpet: #b9897a;
+  --surf-rubber: #5d6066;
+  --surf-track: #c7cdd4;
+  --surf-plain: #dde4ea;
+  --surf-moon: #c9c9c2;
+  --surf-mars: #d9a27e;
+  --surf-jupiter: #d8c3a0;
   --field-pos: #d9480f;
   --field-neg: #1c6fd1;
   --exact: #0c8a6a;
@@ -44,6 +61,23 @@
   --grab-ink: #2a2100;
   --vector-force: #ff6b6e;
   --vector-vel: #4cc9f0;
+  --vector-acc: #3ddc84;
+  --momentum: #b794f6;
+  --obj-a: #f29b55;
+  --obj-b: #93a4bd;
+  --obj-c: #b39ddb;
+  --metal: #7f8b97;
+  --wood: #b98552;
+  --rope: #c9b8a6;
+  --surf-ice: #2b5568;
+  --surf-wood: #6b5136;
+  --surf-carpet: #5e4038;
+  --surf-rubber: #3a3d42;
+  --surf-track: #34505c;
+  --surf-plain: #1d3a45;
+  --surf-moon: #4d4d48;
+  --surf-mars: #6e4430;
+  --surf-jupiter: #6a5a44;
   --field-pos: #ff8a4c;
   --field-neg: #5aa9ff;
   --exact: #3ddc97;
@@ -68,6 +102,8 @@
   --color-grab-ink: var(--grab-ink);
   --color-force: var(--vector-force);
   --color-vel: var(--vector-vel);
+  --color-acc: var(--vector-acc);
+  --color-momentum: var(--momentum);
   --color-exact: var(--exact);
   --color-sim: var(--sim);
   --color-success: var(--success);
@@ -201,6 +237,19 @@ input[type="range"].lab-range::-moz-range-thumb {
 
 .katex {
   font-size: 1.12em;
+}
+
+/* Law cards: symbols linked to the scene. */
+.law-eq [data-sym] {
+  display: inline-block;
+  padding: 0 0.06em;
+  border-radius: 0.25em;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.law-eq [data-sym].sym-active {
+  background: var(--grab);
+  color: var(--grab-ink);
+  transform: scale(1.12);
 }
 
 @media (prefers-reduced-motion: reduce) {

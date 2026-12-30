@@ -13,6 +13,9 @@ export const lessonProgressSchema = z.object({
   checkFirstTry: z.number().int().min(0).max(3).optional(),
   misconceptionsCleared: z.number().int().min(0).max(12).optional(),
   completedAt: z.string().max(40).optional(),
+  /** Guided tours: furthest step reached and the number of steps. */
+  tourStep: z.number().int().min(0).max(40).optional(),
+  tourSteps: z.number().int().min(0).max(40).optional(),
 });
 export type LessonProgress = z.infer<typeof lessonProgressSchema>;
 
@@ -33,7 +36,11 @@ export function readProgress(): Progress {
 
 export function updateLessonProgress(lessonId: string, patch: LessonProgress): Progress {
   const all = readProgress();
-  all[lessonId] = { ...all[lessonId], ...patch };
+  const prev = all[lessonId] ?? {};
+  // Never move a tour's progress backwards, and keep the first completion date.
+  if (patch.tourStep !== undefined && prev.tourStep !== undefined) patch = { ...patch, tourStep: Math.max(prev.tourStep, patch.tourStep) };
+  if (patch.completedAt && prev.completedAt && patch.tourStep !== undefined) patch = { ...patch, completedAt: prev.completedAt };
+  all[lessonId] = { ...prev, ...patch };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(all));
     window.dispatchEvent(new Event("nodal:progress"));
