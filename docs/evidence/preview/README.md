@@ -20,4 +20,17 @@ The end-to-end suite on the preview also exercised the backend that the advanced
 
 The contact sheets in this folder show every step from those runs (`<tour>-phone.jpg`, `<tour>-desktop.jpg`, `newtons-first-law-phone-2d.jpg` and `springs-and-stretching-phone-2d.jpg`). The full-size local screenshots are in `docs/evidence/tours/`.
 
+**Speed, distance and time** and **Area and volume** (lessons 1 and 13, new units "Describing motion" and "Maths in real life"), and the Urdu and Spanish translations of all 13 tours, were checked on the preview of [pull request #6](https://github.com/muhmdusman/aws-amplify-hackathon/pull/6) (`https://pr-6-3gcl--nodal.amplify.app`, commit `0497edc`, 30 December 2026):
+
+| Check | Command | Result |
+| --- | --- | --- |
+| End-to-end suite, desktop and phone (includes the Urdu and Spanish tests) | `E2E_BASE_URL=https://pr-6-3gcl--nodal.amplify.app npx playwright test` | 139 passed, 3 skipped, 0 failed |
+| Save for offline, then open every tour with no connection | `node scripts/offline-check.mjs <preview>` | 13 tours open in 3D offline, 0 problems |
+| Every step, desktop and phone, three.js: the two new tours | `node scripts/shoot-tours.mjs <preview> <dir> speed-distance-time area-and-volume` | 38 screenshots, 0 errors |
+| Every step without WebGL: the two new tours | `… --webgl=0` | 38 screenshots, 0 errors |
+| Every step in Urdu: the two new tours and The simple pendulum | `node scripts/shoot-tours.mjs <preview>/ur <dir> …` | 62 screenshots, 0 errors |
+| Every step in Spanish: the two new tours | `node scripts/shoot-tours.mjs <preview>/es <dir> …` | 38 screenshots, 0 errors |
+
+Sheets: `speed-distance-time-*.jpg` and `area-and-volume-*.jpg` here, and the Urdu and Spanish ones in [`../languages/`](../languages/).
+
 Not covered here: the five advanced experiments stay *built* until `npm run test:rls` has run against a deployed backend, and production was not checked because its URL can't be read from this sandbox (no AWS credentials).

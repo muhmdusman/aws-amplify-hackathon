@@ -14,7 +14,7 @@ export const speedDistanceTime: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 6,
-  status: "built",
+  status: "verified",
   scene: "speed",
   illustration: "speed",
   simplifications: ["Straight, flat road", "The cars start at full speed", "The average-speed trip is made up"],

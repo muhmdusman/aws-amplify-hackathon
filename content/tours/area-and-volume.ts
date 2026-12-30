@@ -15,7 +15,7 @@ export const areaAndVolume: TourInput = {
   grades: ["8"],
   subject: "maths",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "volume",
   illustration: "volume",
   simplifications: ["Sides are whole numbers of metres", "Boxes and rooms are perfect rectangles", "The tank's glass has no thickness"],

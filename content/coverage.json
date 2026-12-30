@@ -1,7 +1,7 @@
 {
   "$comment": "What exists today. status: verified (passed the full QA gate on a live deployment) | built (playable; unit, E2E and screenshot checks pass) | planned (not built yet). content/coverage.test.ts fails if this file disagrees with the tours and experiments in the code.",
   "concepts": [
-    { "id": "speed-distance-time", "title": "Speed, distance and time", "unit": "describing", "grades": ["8", "9"], "subject": "physics", "kind": "tour", "status": "built", "lessonId": "speed-distance-time" },
+    { "id": "speed-distance-time", "title": "Speed, distance and time", "unit": "describing", "grades": ["8", "9"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "speed-distance-time" },
     { "id": "what-is-a-force", "title": "What is a force?", "unit": "forces", "grades": ["8", "9"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "what-is-a-force" },
     { "id": "types-of-force", "title": "Types of force", "unit": "forces", "grades": ["8", "9"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "types-of-force" },
     { "id": "newtons-first-law", "title": "Newton's first law and inertia", "unit": "newton", "grades": ["8", "9", "10"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "newtons-first-law" },
@@ -14,7 +14,7 @@
     { "id": "momentum-and-collisions", "title": "Momentum and collisions", "unit": "motion", "grades": ["9", "10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "momentum-and-collisions" },
     { "id": "circular-motion", "title": "Circular motion", "unit": "motion", "grades": ["10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "circular-motion" },
 
-    { "id": "area-and-volume", "title": "Area and volume: how much fits?", "unit": "maths", "grades": ["8"], "subject": "maths", "kind": "tour", "status": "built", "lessonId": "area-and-volume" },
+    { "id": "area-and-volume", "title": "Area and volume: how much fits?", "unit": "maths", "grades": ["8"], "subject": "maths", "kind": "tour", "status": "verified", "lessonId": "area-and-volume" },
 
     { "id": "limits-dt", "title": "Limits you can watch: shrink Δt", "unit": "advanced", "grades": ["12"], "subject": "maths", "kind": "experiment", "status": "built", "lessonId": "limits-dt" },
     { "id": "projectile-motion", "title": "Projectile motion: two motions, one arc", "unit": "advanced", "grades": ["11"], "subject": "physics", "kind": "experiment", "status": "built", "lessonId": "projectile-motion" },

@@ -1,6 +1,6 @@
 # Guided tour walk-through screenshots
 
-Every step of all 11 guided tours, on a desktop (1440 × 900) and a phone (390 × 844). Most were taken from a local production build (`next build && next start`) on 30 December 2026: commit `f767728`, with Types of force retaken after its free-body diagram step was added. Springs and stretching, Mass and weight and Newton's third law were taken on the deployed preview of pull request #4 (commit `833330e`), after the 3D springs were redrawn with round wire.
+Every step of all 13 guided tours, on a desktop (1440 × 900) and a phone (390 × 844). Most were taken from a local production build (`next build && next start`) on 30 December 2026: commit `f767728`, with Types of force retaken after its free-body diagram step was added. Springs and stretching, Mass and weight and Newton's third law were taken on the deployed preview of pull request #4 (commit `833330e`), after the 3D springs were redrawn with round wire. Speed, distance and time and Area and volume were taken on the deployed preview of pull request #6 (commit `0497edc`), in 3D and with the 2D fallback.
 
 | Set | Files | What it shows |
 | --- | --- | --- |
