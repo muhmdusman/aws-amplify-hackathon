@@ -13,9 +13,9 @@ export default function SearchPage() {
       grade: c.grades.length > 1 ? `${c.grades[0]}–${c.grades.at(-1)}` : c.grades[0],
       subject: c.subject,
       live: true,
-      text: [c.blurb, c.unitTitle, ...c.keywords].join(" "),
+      text: [c.blurb, c.unitTitle, ...c.keywords, ...c.grades.map((g) => `grade ${g}`)].join(" "),
     })),
-    ...ROADMAP.map((c) => ({ id: c.id, href: "/learn#coming-next", title: c.title, grade: c.grades.join("–"), subject: c.subject, live: false, text: c.unit })),
+    ...ROADMAP.map((c) => ({ id: c.id, href: "/learn#coming-next", title: c.title, grade: c.grades.join("–"), subject: c.subject, live: false, text: [c.unit, ...c.grades.map((g) => `grade ${g}`)].join(" ") })),
   ];
   return (
     <main id="main" className="paper min-h-[calc(100dvh-3.5rem)]">

@@ -140,7 +140,7 @@ export function LessonPlayer({
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
             <div className="min-w-0">
               <p className="text-xs text-ink-2">
-                Advanced experiment · Class {lesson.gradeBand} {lesson.subject.replace("-", " ")}
+                Advanced experiment · Grade {lesson.gradeBand} {lesson.subject.replace("-", " ")}
               </p>
               <h1 className="font-display text-lg font-extrabold leading-tight lg:text-xl">{lesson.title}</h1>
             </div>

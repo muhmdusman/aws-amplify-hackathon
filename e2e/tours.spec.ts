@@ -152,12 +152,12 @@ test("lessons index: units, filters, search and start path", async ({ page }) =>
   await page.goto("/learn");
   for (const n of ["01", "02", "03", "04", "05", "06"]) await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: n })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
-  await page.getByRole("radio", { name: "Class 12" }).click();
+  await page.getByRole("radio", { name: "Grade 12" }).click();
   await expect(page.getByText("lessons match")).toBeVisible();
-  // The units without Class 12 lessons disappear; the start-here path always stays.
+  // The units without grade 12 lessons disappear; the start-here path always stays.
   await expect(page.getByRole("heading", { level: 2, name: /01\s*Forces/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: /06\s*Advanced experiments/ })).toBeVisible();
-  await page.getByRole("radio", { name: "All classes" }).click();
+  await page.getByRole("radio", { name: "All grades" }).click();
   await page.getByLabel("Find a lesson").fill("pendulum");
   await expect(page.getByRole("link", { name: /^8\.\s*The simple pendulum/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^1\.\s*What is a force/ })).toHaveCount(0);

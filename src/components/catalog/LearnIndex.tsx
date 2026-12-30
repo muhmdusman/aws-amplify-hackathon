@@ -62,7 +62,7 @@ export function LessonCard({ item, progress, number }: { item: CatalogItem; prog
         </div>
         <p className="text-[15px] text-ink-2">{item.blurb}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 text-xs text-ink-2">
-          <span dir="ltr">Class {item.grades.length > 1 ? `${item.grades[0]}–${item.grades.at(-1)}` : item.grades[0]}</span>
+          <span dir="ltr">Grade {item.grades.length > 1 ? `${item.grades[0]}–${item.grades.at(-1)}` : item.grades[0]}</span>
           <span aria-hidden="true">·</span>
           <span dir="ltr">{item.durationMin} min</span>
           <StatusPill status={item.status} />
@@ -122,13 +122,14 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
 
       <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-2">
-          <div role="radiogroup" aria-label="Class" className="flex flex-wrap gap-1">
+          <div role="radiogroup" aria-label="Grade" className="flex flex-wrap gap-1">
             {["all", ...GRADES].map((g) => (
               <button key={g} type="button" role="radio" aria-checked={grade === g} onClick={() => setGrade(g)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${grade === g ? "bg-accent text-accent-ink" : "border border-line bg-surface"}`}>
-                {g === "all" ? "All classes" : `Class ${g}`}
+                {g === "all" ? "All grades" : `Grade ${g}`}
               </button>
             ))}
           </div>
+          <p className="text-xs text-ink-2">Grade 8 is about age 13 to 14; grade 12 is about 17 to 18.</p>
           <div role="radiogroup" aria-label="Subject" className="flex flex-wrap gap-1">
             {["all", "physics", "maths"].map((s) => (
               <button key={s} type="button" role="radio" aria-checked={subject === s} onClick={() => setSubject(s)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${subject === s ? "bg-accent text-accent-ink" : "border border-line bg-surface"}`}>
@@ -175,7 +176,7 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
         <ul className="mt-3 flex flex-wrap gap-2">
           {planned.map((c) => (
             <li key={c.id} className="rounded-full border border-dashed border-line px-3 py-1 text-sm text-ink-2">
-              {c.title} <span dir="ltr">· Class {c.grades.join("–")}</span>
+              {c.title} <span dir="ltr">· Grade {c.grades.join("–")}</span>
             </li>
           ))}
         </ul>

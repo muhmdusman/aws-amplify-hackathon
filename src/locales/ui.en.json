@@ -2,8 +2,6 @@
   "app.name": "Nodal",
   "app.tagline": "Don't memorize it. See it, break it, predict it.",
   "nav.skip": "Skip to content",
-  "nav.explore": "Explore",
-  "nav.map": "Concept map",
   "nav.search": "Search",
   "nav.dashboard": "My progress",
   "nav.about": "About",

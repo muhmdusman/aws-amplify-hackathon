@@ -299,7 +299,7 @@ export function CheckStep({ lesson, nextHref }: { lesson: Lesson; nextHref: stri
               {t("done.next")}
             </Link>
           )}
-          <Link href="/explore" className={secondaryBtn}>
+          <Link href="/learn" className={secondaryBtn}>
             {t("done.explore")}
           </Link>
         </div>
