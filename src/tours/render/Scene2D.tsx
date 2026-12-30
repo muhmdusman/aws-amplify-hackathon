@@ -5,7 +5,7 @@
  * and as the complete fallback when WebGL is unavailable.
  */
 import { useEffect, useRef } from "react";
-import { autoView, clamp, cueTime, frameHalfSize, isVisible, matchesAny, project2D } from "../engine";
+import { autoView, clamp, cueTime, isVisible, matchesAny, project2D } from "../engine";
 import { getScene } from "../scenes";
 import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
@@ -94,7 +94,12 @@ export function Scene2D({ label, pushReadouts = true }: { label: string; pushRea
 
 function fit2D(view: View, plane: "xy" | "xz", w: number, h: number): Cam {
   const [tx, ty] = project2D(plane, view.target);
-  const { hw, hh } = view.w || view.h ? frameHalfSize({ ...view, pitch: 24 }) : { hw: view.radius, hh: view.radius };
+  // Size of the view's box as drawn by project2D (oblique side view, or top-down).
+  const W = view.w ?? 2 * view.radius;
+  const Hh = view.h ?? 2 * view.radius;
+  const D = view.depth ?? (view.w || view.h ? 0 : 2 * view.radius);
+  const hw = plane === "xz" ? W / 2 : (W + 0.18 * D) / 2;
+  const hh = plane === "xz" ? D / 2 : (Hh + 0.42 * D) / 2;
   const scale = Math.min(w / (2 * hw * 1.1), h / (2 * hh * 1.1));
   return { cx: w / 2 - tx * scale, cy: h / 2 - ty * scale, scale };
 }

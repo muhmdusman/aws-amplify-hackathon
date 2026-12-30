@@ -1,14 +1,19 @@
 /** Pure scene registry (no React, no three.js): used by renderers and tests. */
 import type { SceneDef } from "../types";
 import { cartRaceScene } from "./cartRace";
+import { circularScene } from "./circular";
+import { collisionsScene } from "./collisions";
+import { forcesScene } from "./forces";
+import { forceTypesScene } from "./forceTypes";
+import { frictionScene } from "./frictionPull";
 import { inertiaScene } from "./inertia";
+import { massWeightScene } from "./massWeight";
 import { pendulumScene } from "./pendulum";
+import { thirdLawScene } from "./thirdLaw";
 
-export const SCENES: Record<string, SceneDef> = {
-  [inertiaScene.id]: inertiaScene,
-  [cartRaceScene.id]: cartRaceScene,
-  [pendulumScene.id]: pendulumScene,
-};
+export const SCENES: Record<string, SceneDef> = Object.fromEntries(
+  [forcesScene, forceTypesScene, inertiaScene, cartRaceScene, thirdLawScene, massWeightScene, frictionScene, pendulumScene, collisionsScene, circularScene].map((s) => [s.id, s]),
+);
 
 export function getScene(id: string): SceneDef {
   const s = SCENES[id];
