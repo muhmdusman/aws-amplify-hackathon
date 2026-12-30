@@ -10,7 +10,7 @@ import { getScene } from "../scenes";
 import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
 import { readColors, type Colors } from "./colors";
-import { placeLabels } from "./labels";
+import { labelPriority, placeLabels } from "./labels";
 
 interface Cam {
   cx: number;
@@ -43,6 +43,7 @@ export function Scene2D({ label, pushReadouts = true }: { label: string; pushRea
     let lastEpoch = -1;
     let lastPush = 0;
     let last = performance.now();
+    const memory = new Map<string, number>();
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const r = canvas.getBoundingClientRect();
@@ -76,7 +77,7 @@ export function Scene2D({ label, pushReadouts = true }: { label: string; pushRea
         cam.cy += (goal.cy - cam.cy) * k;
         cam.scale += (goal.scale - cam.scale) * k;
       }
-      draw(ctx, w, h, frame.prims, s, scene.plane, cam!, readColors(), now / 1000);
+      draw(ctx, w, h, frame.prims, s, scene.plane, cam!, readColors(), now / 1000, memory);
       if (pushReadouts && frame.readouts && now - lastPush > 120) {
         lastPush = now;
         s.set({ readouts: frame.readouts });
@@ -114,7 +115,7 @@ function depth(p: Prim): number {
   return 0;
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[], s: StageState, plane: "xy" | "xz", cam: Cam, c: Colors, time: number) {
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[], s: StageState, plane: "xy" | "xz", cam: Cam, c: Colors, time: number, memory: Map<string, number>) {
   ctx.clearRect(0, 0, w, h);
   const P = (p: V3): [number, number] => {
     const [x, y] = project2D(plane, p);
@@ -123,7 +124,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
   const hl = s.highlight;
   const pulse = s.reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(time * 4);
   const list = prims.filter((p) => isVisible(p, s.show)).sort((a, b) => ORDER[a.k] - ORDER[b.k] || depth(a) - depth(b));
-  const labels: { x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
+  const labels: { id: string; x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
   for (const p of list) {
     const isHl = hl.length > 0 && matchesAny(p, hl);
     const dim = hl.length > 0 && !isHl && p.k !== "ground" && p.k !== "label";
@@ -267,7 +268,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
         const bw = p.value * p.scale * cam.scale;
         ctx.fillStyle = tone;
         ctx.fillRect(Math.min(x, x + bw), y - 6, Math.abs(bw), 12);
-        if (p.label) labels.push({ x: x + bw / 2, y: y - 18, text: p.label, color: tone, dim, priority: isHl ? 12 : 2 });
+        if (p.label) labels.push({ id: p.id, x: x + bw / 2, y: y - 18, text: p.label, color: tone, dim, priority: labelPriority(p.k, isHl) });
         break;
       }
       case "arrow": {
@@ -279,26 +280,26 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
           const dx = b[0] - a[0];
           const dy = b[1] - a[1];
           const len = Math.hypot(dx, dy) || 1;
-          labels.push({ x: b[0] + (dx / len) * 14 - (dy / len) * 12, y: b[1] + (dy / len) * 14 + (dx / len) * 12, text: p.label, color: tone, dim, priority: isHl ? 13 : 3 });
+          labels.push({ id: p.id, x: b[0] + (dx / len) * 14 - (dy / len) * 12, y: b[1] + (dy / len) * 14 + (dx / len) * 12, text: p.label, color: tone, dim, priority: labelPriority(p.k, isHl) });
         }
         break;
       }
       case "label": {
         const [x, y] = P(p.p);
-        labels.push({ x, y, text: p.text, color: p.tone ? tone : c.ink, dim, priority: isHl ? 11 : p.always ? 1 : 2 });
+        labels.push({ id: p.id, x, y, text: p.text, color: p.tone ? tone : c.ink, dim, priority: labelPriority(p.k, isHl) });
         break;
       }
       case "plot":
-        drawPlot(ctx, p, P, c);
+        drawPlot(ctx, p, w, h, c);
         break;
     }
     ctx.restore();
   }
   // Labels last: hidden if far off-canvas, kept inside the canvas, never overlapping.
   ctx.font = font(600, w < 500 ? 12 : 13);
-  const placed = new Map(placeLabels(labels.map((l, i) => ({ id: String(i), x: l.x, y: l.y, w: ctx.measureText(l.text).width + 12, h: 22, priority: l.priority })), w, h).map((q) => [q.id, q]));
-  labels.forEach((l, i) => {
-    const q = placed.get(String(i));
+  const placed = new Map(placeLabels(labels.map((l) => ({ id: l.id, x: l.x, y: l.y, w: ctx.measureText(l.text).width + 12, h: 22, priority: l.priority })), w, h, 28, memory).map((q) => [q.id, q]));
+  labels.forEach((l) => {
+    const q = placed.get(l.id);
     if (!q) return;
     const tw = ctx.measureText(l.text).width + 12;
     const x = q.x;
@@ -316,51 +317,66 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
   ctx.globalAlpha = 1;
 }
 
-function drawPlot(ctx: CanvasRenderingContext2D, p: Extract<Prim, { k: "plot" }>, P: (v: V3) => [number, number], c: Colors) {
-  const [x0, y0] = P([p.box[0], p.box[1], 0]);
-  const [x1, y1] = P([p.box[2], p.box[3], 0]);
-  const left = Math.min(x0, x1) + 56;
-  const right = Math.max(x0, x1) - 10;
-  const top = Math.min(y0, y1) + 34;
-  const bottom = Math.max(y0, y1) - 44;
+/**
+ * Graphs fill the canvas (they are drawn alone, in diagram steps) and adapt
+ * their margins, fonts and tick count so they stay readable on a phone.
+ */
+function drawPlot(ctx: CanvasRenderingContext2D, p: Extract<Prim, { k: "plot" }>, w: number, h: number, c: Colors) {
+  const small = w < 520 || h < 340;
+  const bw = Math.min(w - 16, 820);
+  const bh = Math.min(h - 16, 540);
+  const bx = (w - bw) / 2;
+  const by = (h - bh) / 2;
+  const named = p.series.filter((s) => s.label);
+  const row = small ? 17 : 20;
+  const left = bx + (small ? 52 : 66);
+  const right = bx + bw - (small ? 14 : 20);
+  const top = by + 14 + named.length * row + 8;
+  const bottom = by + bh - (small ? 40 : 48);
   const X = (v: number) => left + ((v - p.xr[0]) / (p.xr[1] - p.xr[0])) * (right - left);
   const Y = (v: number) => bottom - ((v - p.yr[0]) / (p.yr[1] - p.yr[0])) * (bottom - top);
   ctx.fillStyle = c.surface0;
-  roundRect(ctx, Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0), 14);
+  roundRect(ctx, bx, by, bw, bh, 14);
   ctx.fill();
   ctx.strokeStyle = c.line;
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.font = font(400, 12);
+  // Grid and tick labels.
+  ctx.font = font(400, small ? 11 : 12);
   ctx.fillStyle = c.ink2;
   ctx.strokeStyle = c.line;
-  for (const v of ticks(p.xr)) {
+  const maxTicks = small ? 4 : 6;
+  for (const v of ticks(p.xr, maxTicks)) {
     ctx.beginPath();
     ctx.moveTo(X(v), top);
     ctx.lineTo(X(v), bottom);
     ctx.stroke();
-    ctx.fillText(fmtTick(v), X(v) - 8, bottom + 16);
+    const tx = fmtTick(v);
+    ctx.fillText(tx, X(v) - ctx.measureText(tx).width / 2, bottom + 15);
   }
-  for (const v of ticks(p.yr)) {
+  for (const v of ticks(p.yr, maxTicks)) {
     ctx.beginPath();
     ctx.moveTo(left, Y(v));
     ctx.lineTo(right, Y(v));
     ctx.stroke();
-    ctx.fillText(fmtTick(v), left - 40, Y(v) + 4);
+    const tx = fmtTick(v);
+    ctx.fillText(tx, left - 7 - ctx.measureText(tx).width, Y(v) + 4);
   }
   ctx.strokeStyle = c.ink;
   ctx.lineWidth = 1.5;
   line(ctx, [left, bottom], [right, bottom]);
   line(ctx, [left, bottom], [left, top]);
+  // Axis names.
   ctx.fillStyle = c.ink;
-  ctx.font = font(600, 13);
-  ctx.fillText(p.xLabel, (left + right) / 2 - ctx.measureText(p.xLabel).width / 2, bottom + 36);
+  ctx.font = font(600, small ? 12 : 13);
+  ctx.fillText(p.xLabel, (left + right) / 2 - ctx.measureText(p.xLabel).width / 2, bottom + (small ? 32 : 38));
   ctx.save();
-  ctx.translate(left - 46, (top + bottom) / 2 + ctx.measureText(p.yLabel).width / 2);
+  ctx.translate(bx + (small ? 17 : 22), (top + bottom) / 2 + ctx.measureText(p.yLabel).width / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.fillText(p.yLabel, 0, 0);
   ctx.restore();
-  let ly = top - 18;
+  // Lines, with the key above the plot area.
+  let ly = by + 14 + row / 2;
   for (const s of p.series) {
     ctx.strokeStyle = c.tone[s.tone];
     ctx.lineWidth = 3;
@@ -370,13 +386,13 @@ function drawPlot(ctx: CanvasRenderingContext2D, p: Extract<Prim, { k: "plot" }>
     ctx.stroke();
     if (s.label) {
       ctx.beginPath();
-      ctx.moveTo(right - 190, ly);
-      ctx.lineTo(right - 165, ly);
+      ctx.moveTo(left, ly);
+      ctx.lineTo(left + 26, ly);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = c.ink;
-      ctx.fillText(s.label, right - 158, ly + 4);
-      ly += 18;
+      ctx.fillText(s.label, left + 34, ly + 4.5);
+      ly += row;
     }
     ctx.setLineDash([]);
   }
@@ -391,11 +407,11 @@ function drawPlot(ctx: CanvasRenderingContext2D, p: Extract<Prim, { k: "plot" }>
   }
 }
 
-function ticks([a, b]: [number, number]): number[] {
+function ticks([a, b]: [number, number], max = 6): number[] {
   const span = b - a;
-  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 20, 30, 50].find((s) => span / s <= 6) ?? 100;
+  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 20, 30, 50].find((s) => span / s <= max) ?? 100;
   const out: number[] = [];
-  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(Number(v.toFixed(6)));
+  for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9; v += step) out.push(Number(v.toFixed(6)));
   return out;
 }
 

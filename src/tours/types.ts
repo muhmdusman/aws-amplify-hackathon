@@ -50,7 +50,10 @@ export type Prim =
   | (Base & { k: "bar"; p: V3; value: number; scale: number; tone: Tone; label?: string })
   | (Base & {
       k: "plot";
-      /** Placement in 2D world units: [x0, y0, x1, y1]. Only drawn in 2D. */
+      /**
+       * Rough world extent [x0, y0, x1, y1], used for camera bounds. Graphs are
+       * only drawn in 2D diagram steps, where the renderer sizes them to the canvas.
+       */
       box: [number, number, number, number];
       xr: [number, number];
       yr: [number, number];

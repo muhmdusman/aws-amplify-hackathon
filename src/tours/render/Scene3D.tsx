@@ -15,7 +15,7 @@ import { getScene } from "../scenes";
 import { StageContext, useStage, useStageApi, type StageStore } from "../stage";
 import type { Prim } from "../types";
 import { useColors, type Colors } from "./colors";
-import { placeLabels } from "./labels";
+import { labelPriority, placeLabels } from "./labels";
 
 type Updater = (p: Prim, vis: boolean, dim: boolean, hl: number) => void;
 type Registry = Map<string, Updater>;
@@ -61,6 +61,14 @@ function applyLook(mat: THREE.MeshStandardMaterial, dim: boolean, hl: number, gr
   else mat.emissive.setRGB(0, 0, 0);
 }
 
+/** Arrows glow in their own colour, so a highlighted force stays red (one colour per quantity). */
+function applyArrowLook(mat: THREE.MeshStandardMaterial, dim: boolean, hl: number) {
+  mat.opacity = dim ? 0.35 : 1;
+  mat.depthWrite = !dim;
+  if (hl > 0) mat.emissive.copy(mat.color).multiplyScalar(0.5 * hl);
+  else mat.emissive.setRGB(0, 0, 0);
+}
+
 const LABEL_CLASS =
   "absolute start-0 top-0 whitespace-nowrap rounded-full border-2 bg-surface px-2 py-0.5 text-[12px] font-semibold leading-tight text-ink shadow-lab will-change-transform sm:text-[13px]";
 
@@ -70,12 +78,29 @@ const LABEL_CLASS =
  * them inside the canvas, hides ones anchored far off-screen and stops them
  * overlapping, so labels are never cut off at the edges.
  */
+interface LabelEl {
+  el: HTMLSpanElement;
+  text: string;
+  color: string;
+  dim: boolean | null;
+  shown: boolean;
+  /** Measured size for `text`; null when the text changed and needs measuring. */
+  size: { w: number; h: number } | null;
+}
+
 export class LabelLayer {
-  private els = new Map<string, HTMLSpanElement>();
+  private els = new Map<string, LabelEl>();
   private pending: { id: string; x: number; y: number; text: string; color: string; dim: boolean; priority: number }[] = [];
   private hostEl: HTMLDivElement | null = null;
+  private memory = new Map<string, number>();
+  private onFonts = () => {
+    for (const l of this.els.values()) l.size = null;
+  };
   attach(el: HTMLDivElement | null) {
     this.hostEl = el;
+    // Web fonts change label widths: measure again once they arrive.
+    if (el) document.fonts?.addEventListener?.("loadingdone", this.onFonts);
+    else document.fonts?.removeEventListener?.("loadingdone", this.onFonts);
   }
   begin() {
     this.pending = [];
@@ -83,36 +108,65 @@ export class LabelLayer {
   place(id: string, x: number, y: number, text: string, color: string, dim: boolean, priority: number) {
     this.pending.push({ id, x, y, text, color, dim, priority });
   }
+  /**
+   * Writes, then one batched read, then writes: at most one layout per frame,
+   * and only when a label's text changed. Hidden labels are shown before they
+   * are measured (a display:none element measures 0 wide, which let labels overlap).
+   */
   end(width: number, height: number) {
     const host = this.hostEl;
     if (!host) return;
-    const boxes = this.pending.map((p) => {
-      let el = this.els.get(p.id);
-      if (!el) {
-        el = document.createElement("span");
+    const items = this.pending.map((p) => {
+      let l = this.els.get(p.id);
+      if (!l) {
+        const el = document.createElement("span");
         el.className = LABEL_CLASS;
         host.appendChild(el);
-        this.els.set(p.id, el);
+        l = { el, text: "", color: "", dim: null, shown: true, size: null };
+        this.els.set(p.id, l);
       }
-      if (el.textContent !== p.text) el.textContent = p.text;
-      el.style.borderColor = p.color;
-      el.style.opacity = p.dim ? "0.45" : "1";
-      return { id: p.id, x: p.x, y: p.y, w: el.offsetWidth || 60, h: el.offsetHeight || 22, priority: p.priority };
+      if (l.text !== p.text) {
+        l.el.textContent = p.text;
+        l.text = p.text;
+        l.size = null;
+      }
+      if (l.color !== p.color) {
+        l.el.style.borderColor = p.color;
+        l.color = p.color;
+      }
+      if (l.dim !== p.dim) {
+        l.el.style.opacity = p.dim ? "0.45" : "1";
+        l.dim = p.dim;
+      }
+      if (!l.size && !l.shown) {
+        l.el.style.display = "";
+        l.shown = true;
+      }
+      return { p, l };
     });
-    const placed = new Map(placeLabels(boxes, width, height).map((q) => [q.id, q]));
-    for (const [id, el] of this.els) {
+    for (const { l } of items) if (!l.size) l.size = { w: l.el.offsetWidth || 60, h: l.el.offsetHeight || 22 };
+    const boxes = items.map(({ p, l }) => ({ id: p.id, x: p.x, y: p.y, w: l.size!.w, h: l.size!.h, priority: p.priority }));
+    const placed = new Map(placeLabels(boxes, width, height, 28, this.memory).map((q) => [q.id, q]));
+    for (const [id, l] of this.els) {
       const q = placed.get(id);
       if (!q) {
-        el.style.display = "none";
+        if (l.shown) {
+          l.el.style.display = "none";
+          l.shown = false;
+        }
         continue;
       }
-      el.style.display = "";
-      el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
+      if (!l.shown) {
+        l.el.style.display = "";
+        l.shown = true;
+      }
+      l.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
     }
   }
   clear() {
-    for (const el of this.els.values()) el.remove();
+    for (const l of this.els.values()) l.el.remove();
     this.els.clear();
+    this.memory.clear();
   }
 }
 
@@ -243,14 +297,16 @@ function GroundP({ p, c }: { p: Extract<Prim, { k: "ground" }>; c: Colors }) {
   );
 }
 
-function ArrowP({ p, c, grab }: { p: Extract<Prim, { k: "arrow" }>; c: Colors; grab: THREE.Color }) {
+function ArrowP({ p, c }: { p: Extract<Prim, { k: "arrow" }>; c: Colors }) {
   const group = useRef<THREE.Group>(null);
   const shaft = useRef<THREE.Mesh>(null);
   const head = useRef<THREE.Mesh>(null);
   const color = c.tone[p.tone];
   const mat = useMaterial(color, { rough: 0.45 });
-  const r = p.tone === "force" ? 0.032 : p.tone === "velocity" ? 0.026 : 0.022;
+  const r0 = p.tone === "force" ? 0.032 : p.tone === "velocity" ? 0.026 : 0.022;
   useRegister(p.id, (q, vis, dim, hl) => {
+    // Highlighted arrows get a little thicker as well as brighter.
+    const r = r0 * (1 + 0.3 * hl);
     const g = group.current;
     if (!g || q.k !== "arrow" || !shaft.current || !head.current) return;
     tmpV.set(...q.v);
@@ -261,12 +317,12 @@ function ArrowP({ p, c, grab }: { p: Extract<Prim, { k: "arrow" }>; c: Colors; g
     g.position.set(...q.from);
     tmpQ.setFromUnitVectors(UP, tmpV.normalize());
     g.quaternion.copy(tmpQ);
-    const headLen = Math.min(len * 0.4, r * 6);
+    const headLen = Math.min(len * 0.4, r0 * 6);
     shaft.current.scale.set(r, Math.max(len - headLen, 1e-3), r);
     shaft.current.position.y = (len - headLen) / 2;
     head.current.scale.set(r * 2.6, headLen, r * 2.6);
     head.current.position.y = len - headLen / 2;
-    applyLook(mat, dim, hl, grab);
+    applyArrowLook(mat, dim, hl);
   });
   return (
     <group ref={group}>
@@ -379,7 +435,7 @@ function Prims({ prims, c }: { prims: Prim[]; c: Colors }) {
           case "ground":
             return <GroundP key={p.id} p={p} c={c} />;
           case "arrow":
-            return <ArrowP key={p.id} p={p} c={c} grab={grab} />;
+            return <ArrowP key={p.id} p={p} c={c} />;
           case "path":
             return <PathP key={`${p.id}-${p.pts.length}-${p.pts[0]?.join()}-${p.pts.at(-1)?.join()}`} p={p} c={c} />;
           case "dots":
@@ -429,8 +485,7 @@ function Driver({ store, registry, labels, colors }: { store: StageStore; regist
         if (projected.z < 1) {
           const text = p.k === "label" ? p.text : (p as { label?: string }).label ?? "";
           const color = "tone" in p && p.tone ? colors.tone[p.tone] : colors.line;
-          // Highlighted labels first, then force/velocity arrow labels, then names.
-          const priority = (isHl ? 10 : 0) + (p.k === "arrow" ? 3 : p.always ? 1 : 2);
+          const priority = labelPriority(p.k, isHl);
           labels.place(p.id, (projected.x * 0.5 + 0.5) * size.width, (-projected.y * 0.5 + 0.5) * size.height, text, color, hlOn && !isHl, priority);
         }
       }
@@ -523,7 +578,10 @@ export default function Scene3D({ label, active, onReady, onLost }: Scene3DProps
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     labels.attach(host);
-    return () => labels.clear();
+    return () => {
+      labels.attach(null);
+      labels.clear();
+    };
   }, [labels, host]);
   return (
     <div className="relative h-full w-full" style={{ touchAction: orbit ? "none" : "pan-y" }} role="img" aria-label={label} data-testid="scene-3d">
