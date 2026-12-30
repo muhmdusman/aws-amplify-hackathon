@@ -13,10 +13,22 @@ Read this file, `PLAN.md` and `DECISIONS.md` at the start of every session.
 - The 10 tours were checked on the preview and marked *verified* (D-26, `docs/evidence/preview/`).
 - **New tour: Springs and stretching** (lesson 8, Hooke's law): pull and let go, hang a mass, why it stops, twice the pull, stiff and soft, the graph, F = kx, the end of the straight line, uses, try (2 challenges), recap. Verified on the preview at `833330e`.
 - 3D springs are drawn as round wire that keeps its thickness when stretched (they looked like a stack of coins in Mass and weight).
+- **Offline lessons** (D-27): "Save lessons for offline" on `/learn` stores all 11 tours and the pages around them (about 7 MB) through `public/sw.js`; they open, play in 3D and link to each other with no connection. Unsaved pages show `/offline`. Web app manifest and icons, so Nodal can go on a home screen. If the 3D code can't be downloaded, a lesson keeps its 2D view.
 
-### METRICS
-- Vitest 293 passing; Playwright 120 tests, 117 passing and 3 skipped, both locally and against the preview.
+### METRICS (preview at `6f631fc`)
+- Vitest 293 passing. Playwright 124 tests: 121 passing, 3 skipped (desktop- or phone-only), locally and against the preview.
+- `node scripts/offline-check.mjs https://pr-4-ls3e--nodal.amplify.app`: 16 pages saved in 1.4 s, every tour opened offline in 3D and stepped forward, 0 problems.
 - Preview screenshots: springs, mass and weight and third law, 60 shots with 3D and 22 without WebGL, 0 console errors.
+
+### NEXT (in order)
+1. Submission documents: ARTICLE (500+ words, with the running cost), VIDEO_SCRIPT (under 3 minutes, says #AWSAmplifyCompetition), USER_TEST_PLAN, JUDGE_RUBRIC_MAP, SUBMISSION_CHECKLIST. Rules and rubric: `docs/REQUIREMENTS.md`.
+2. Presenter mode for classrooms (big captions over the scene, clicker keys).
+3. More tours from "Coming next": speed and acceleration graphs, work and energy, waves, gravity and orbits.
+4. Lighthouse again on tour pages (read aloud, challenges and the service worker were added since the last run).
+
+### BLOCKED (needs the owner)
+1. Merging PR #4 deploys production: waiting for the owner's yes.
+2. The production URL (no AWS credentials here) and `npm run test:rls` (no Docker), as before.
 
 ## Daily status — 2026-12-30 (session 2: the guided-tour redesign)
 
