@@ -5,7 +5,7 @@
  */
 import { constantAccel } from "@/sim/mechanics";
 import type { Frame, Prim, SceneDef } from "../types";
-import { arrow, label } from "./kit";
+import { arrow } from "./kit";
 
 const M = 2;
 const HALF = 0.4;
