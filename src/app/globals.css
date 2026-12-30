@@ -262,3 +262,27 @@ input[type="range"].lab-range::-moz-range-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* Lesson card illustrations: small, slow loops. Off under reduced motion (rule above). */
+.lesson-art g {
+  transform-box: view-box;
+}
+@keyframes art-slide { 0%, 15% { transform: translateX(-18px); } 70%, 100% { transform: translateX(22px); } }
+@keyframes art-glide { 0% { transform: translateX(0); } 100% { transform: translateX(80px); } }
+@keyframes art-accel { 0% { transform: translateX(0); } 100% { transform: translateX(78px); animation-timing-function: ease-in; } }
+@keyframes art-apart-l { 0%, 25% { transform: translateX(0); } 100% { transform: translateX(-22px); } }
+@keyframes art-apart-r { 0%, 25% { transform: translateX(0); } 100% { transform: translateX(22px); } }
+@keyframes art-swing { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
+@keyframes art-hit { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(38px); } }
+@keyframes art-orbit { to { transform: rotate(-360deg); } }
+.art-slide { animation: art-slide 2.8s ease-in-out infinite alternate; }
+.art-glide { animation: art-glide 3.2s linear infinite; }
+.art-accel { animation: art-accel 2.6s cubic-bezier(0.5, 0, 1, 1) infinite; }
+.art-apart-l { animation: art-apart-l 2.4s ease-out infinite; }
+.art-apart-r { animation: art-apart-r 2.4s ease-out infinite; }
+.art-swing { animation: art-swing 2.2s ease-in-out infinite; }
+.art-hit { animation: art-hit 2.4s linear infinite; }
+.art-orbit { animation: art-orbit 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lesson-art * { animation: none !important; }
+}

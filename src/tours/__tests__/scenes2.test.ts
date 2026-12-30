@@ -157,3 +157,19 @@ describe("circular motion (lesson 10)", () => {
     }
   });
 });
+
+describe("Newton's cradle (landing page)", () => {
+  it("only one end ball is ever out of line, and the swing is symmetric", async () => {
+    const { cradleAngles } = await import("../scenes/cradle");
+    let maxL = 0;
+    let maxR = 0;
+    for (let t = 0; t < 6; t += 0.01) {
+      const a = cradleAngles(t);
+      expect(a.slice(1, 4).every((x) => x === 0)).toBe(true);
+      expect(a[0] === 0 || a[4] === 0).toBe(true);
+      maxL = Math.min(maxL, a[0]);
+      maxR = Math.max(maxR, a[4]);
+    }
+    expect(-maxL).toBeCloseTo(maxR, 3);
+  });
+});

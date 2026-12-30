@@ -20,15 +20,34 @@ export function hasWebGL(): boolean {
   }
 }
 
-export function SceneView({ label }: { label: string }) {
+/**
+ * defer: "idle" loads three.js as soon as the browser is idle (lesson pages);
+ * "interaction" waits for the first pointer or key press, or a few quiet
+ * seconds (the landing page, so phones paint fast).
+ */
+export function SceneView({ label, defer = "idle" }: { label: string; defer?: "idle" | "interaction" }) {
   const stage = useStage((s) => s.stage);
   const [mode, setMode] = useState<"pending" | "3d" | "2d">("pending");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const id = window.requestIdleCallback ? window.requestIdleCallback(() => setMode(hasWebGL() ? "3d" : "2d"), { timeout: 600 }) : window.setTimeout(() => setMode(hasWebGL() ? "3d" : "2d"), 50);
+    const go = () => setMode(hasWebGL() ? "3d" : "2d");
+    if (defer === "interaction") {
+      const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+      const t = window.setTimeout(go, 6000);
+      const once = () => {
+        window.clearTimeout(t);
+        go();
+      };
+      events.forEach((e) => window.addEventListener(e, once, { once: true, passive: true }));
+      return () => {
+        window.clearTimeout(t);
+        events.forEach((e) => window.removeEventListener(e, once));
+      };
+    }
+    const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 600 }) : window.setTimeout(go, 50);
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
-  }, []);
+  }, [defer]);
 
   const diagram = stage === "diagram";
   const use3D = mode === "3d";

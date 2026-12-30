@@ -2,6 +2,7 @@
 import type { SceneDef } from "../types";
 import { cartRaceScene } from "./cartRace";
 import { circularScene } from "./circular";
+import { cradleScene } from "./cradle";
 import { collisionsScene } from "./collisions";
 import { forcesScene } from "./forces";
 import { forceTypesScene } from "./forceTypes";
@@ -12,7 +13,7 @@ import { pendulumScene } from "./pendulum";
 import { thirdLawScene } from "./thirdLaw";
 
 export const SCENES: Record<string, SceneDef> = Object.fromEntries(
-  [forcesScene, forceTypesScene, inertiaScene, cartRaceScene, thirdLawScene, massWeightScene, frictionScene, pendulumScene, collisionsScene, circularScene].map((s) => [s.id, s]),
+  [forcesScene, forceTypesScene, inertiaScene, cartRaceScene, thirdLawScene, massWeightScene, frictionScene, pendulumScene, collisionsScene, circularScene, cradleScene].map((s) => [s.id, s]),
 );
 
 export function getScene(id: string): SceneDef {
