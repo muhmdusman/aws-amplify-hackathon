@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { SearchBox } from "@/components/catalog/SearchBox";
-import { LESSONS } from "@/lessons/registry";
-import coverage from "@content/coverage.json";
+import { CATALOG, ROADMAP } from "@/lessons/catalog";
 
-export const metadata: Metadata = { title: "Search", description: "Search concepts, formulas, classes and curriculum codes." };
+export const metadata: Metadata = { title: "Search", description: "Search lessons, ideas and words." };
 
 export default function SearchPage() {
   const items = [
-    ...LESSONS.map((l) => ({
-      id: l.id, href: `/lesson/${l.slug}`, title: l.title, grade: l.gradeBand, subject: l.subject, live: true,
-      text: [l.summary, ...l.concepts, ...l.curriculumRefs.map((r) => `${r.slo} ${r.chapter}`), l.equation.spoken].join(" "),
+    ...CATALOG.map((c) => ({
+      id: c.id,
+      href: c.href,
+      title: c.title,
+      grade: c.grades.length > 1 ? `${c.grades[0]}–${c.grades.at(-1)}` : c.grades[0],
+      subject: c.subject,
+      live: true,
+      text: [c.blurb, c.unitTitle, ...c.keywords].join(" "),
     })),
-    ...coverage.concepts.filter((c) => !c.lessonId).map((c) => ({
-      id: c.id, href: "/map", title: c.title, grade: c.grade, subject: c.subject, live: false, text: c.slo,
-    })),
+    ...ROADMAP.map((c) => ({ id: c.id, href: "/learn#coming-next", title: c.title, grade: c.grades.join("–"), subject: c.subject, live: false, text: c.unit })),
   ];
   return (
     <main id="main" className="paper min-h-[calc(100dvh-3.5rem)]">
