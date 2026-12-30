@@ -13,7 +13,7 @@ export const simplePendulum: TourInput = {
   grades: ["9", "10", "11"],
   subject: "physics",
   durationMin: 9,
-  status: "built",
+  status: "verified",
   scene: "pendulum",
   illustration: "pendulum",
   simplifications: ["String doesn't stretch, no air resistance", "Bob treated as a point"],

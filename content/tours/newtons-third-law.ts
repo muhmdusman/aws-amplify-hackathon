@@ -12,7 +12,7 @@ export const newtonsThirdLaw: TourInput = {
   grades: ["9", "10"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "third-law",
   illustration: "pair",
   simplifications: ["Smooth track: no friction", "Cart 1 kg, bricks 1 kg each"],

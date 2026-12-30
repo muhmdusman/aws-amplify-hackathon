@@ -14,7 +14,7 @@ export const newtonsFirstLaw: TourInput = {
   grades: ["8", "9", "10"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "inertia",
   illustration: "inertia",
   simplifications: ["Friction values are typical, not measured", "Smooth cart top", "No air resistance"],

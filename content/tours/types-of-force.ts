@@ -14,7 +14,7 @@ export const typesOfForce: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 8,
-  status: "built",
+  status: "verified",
   scene: "force-types",
   illustration: "types",
   simplifications: ["Stations not to scale", "Air resistance grows with speed squared"],

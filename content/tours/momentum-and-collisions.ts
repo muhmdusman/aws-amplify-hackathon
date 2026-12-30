@@ -14,7 +14,7 @@ export const momentumAndCollisions: TourInput = {
   grades: ["9", "10", "11"],
   subject: "physics",
   durationMin: 8,
-  status: "built",
+  status: "verified",
   scene: "collisions",
   illustration: "collision",
   simplifications: ["Smooth track: no friction", "Collisions happen instantly"],

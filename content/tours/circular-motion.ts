@@ -15,7 +15,7 @@ export const circularMotion: TourInput = {
   grades: ["10", "11"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "circular",
   illustration: "circle",
   simplifications: ["Seen from above: gravity ignored", "Steady speed"],

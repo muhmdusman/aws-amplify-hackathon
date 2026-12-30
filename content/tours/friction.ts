@@ -15,7 +15,7 @@ export const friction: TourInput = {
   grades: ["9", "10"],
   subject: "physics",
   durationMin: 7,
-  status: "built",
+  status: "verified",
   scene: "friction",
   illustration: "friction",
   simplifications: ["Typical friction values (OpenStax table)", "The pull grows steadily"],

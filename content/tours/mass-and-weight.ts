@@ -16,7 +16,7 @@ export const massAndWeight: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 6,
-  status: "built",
+  status: "verified",
   scene: "mass-weight",
   illustration: "scale",
   simplifications: ["Spring stretch grows in proportion to the pull", "Gravity values rounded (NASA)"],

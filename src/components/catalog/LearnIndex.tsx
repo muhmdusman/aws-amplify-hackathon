@@ -37,9 +37,11 @@ export function Ring({ value, label }: { value: number; label: string }) {
 
 export function StatusPill({ status }: { status: CatalogItem["status"] }) {
   return status === "verified" ? (
-    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">Checked on the live site</span>
+    <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success" title="Physics tested, and every step checked on a deployed copy of the site, on a computer and a phone">
+      Fully checked
+    </span>
   ) : (
-    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Physics tested and every step reviewed; final check on the live site still to come">
+    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Physics tested and every step reviewed; the check on a deployed copy of the site is still to come">
       New: final review in progress
     </span>
   );

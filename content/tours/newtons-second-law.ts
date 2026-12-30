@@ -13,7 +13,7 @@ export const newtonsSecondLaw: TourInput = {
   grades: ["9", "10"],
   subject: "physics",
   durationMin: 8,
-  status: "built",
+  status: "verified",
   scene: "cart-race",
   illustration: "carts",
   simplifications: ["No friction or air resistance", "Steady push", "Cart is 1 kg, bricks 1 kg each"],

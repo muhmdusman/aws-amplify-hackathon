@@ -12,7 +12,7 @@ export const whatIsAForce: TourInput = {
   grades: ["8", "9"],
   subject: "physics",
   durationMin: 6,
-  status: "built",
+  status: "verified",
   scene: "forces",
   illustration: "forces",
   simplifications: ["Smooth floor: no friction", "Box mass 2 kg"],
