@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { updateLessonProgress } from "@/lib/progress";
 import { SceneView } from "../render/SceneView";
+import { isVisible } from "../engine";
 import { beatTimes, SECTIONS, UNITS, type Section, type Tour, type TourStep } from "../schema";
 import { getScene } from "../scenes";
 import { createStageStore, StageContext, useReducedMotionSync, useStage, useStageApi, useStageClock, type StageStore } from "../stage";
@@ -59,6 +60,7 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
   const times = useMemo(() => beatTimes(step), [step]);
   const beat = useStage((s) => beatAt(times, s.t));
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   const unit = UNITS.find((u) => u.id === tour.unit)!;
 
@@ -67,6 +69,8 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
     const s = api.getState();
     s.set({ ...stepState(tour, step, tryParams), epoch: s.epoch + 1, playing: true });
     updateLessonProgress(tour.id, { tourStep: index + 1, tourSteps: tour.steps.length, ...(step.section === "recap" ? { completedAt: new Date().toISOString() } : {}) });
+    // Each step starts at its heading, not where the last step was scrolled to.
+    panelRef.current?.scrollTo({ top: 0 });
     if (firstRender.current) firstRender.current = false;
     else headingRef.current?.focus({ preventScroll: true });
     // tryParams is applied on entering the try step only.
@@ -131,17 +135,20 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
             </Link>{" "}
             · Lesson {lessonNumber} of {total}
           </p>
-          <h1 className="font-display text-xl font-extrabold leading-tight lg:text-2xl">{tour.title}</h1>
+          <h1 className="font-display text-lg font-extrabold leading-tight lg:text-2xl">{tour.title}</h1>
           <Progress tour={tour} index={index} onGo={go} />
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 lg:px-5" id="tour-panel">
-          <p className="text-sm font-semibold text-accent" data-testid="section-label">
-            {sectionIndex + 1}. {SECTION_LABEL[step.section]}
-          </p>
-          <h2 ref={headingRef} tabIndex={-1} className="mt-1 font-display text-2xl font-extrabold leading-tight outline-none">
-            {step.title}
-          </h2>
+        <div ref={panelRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 lg:px-5" id="tour-panel">
+          {/* The step heading stays in view while the sentences scroll under it. */}
+          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1 pt-3 lg:-mx-5 lg:px-5 lg:pt-4">
+            <p className="text-sm font-semibold text-accent" data-testid="section-label">
+              {sectionIndex + 1}. {SECTION_LABEL[step.section]}
+            </p>
+            <h2 ref={headingRef} tabIndex={-1} className="mt-0.5 font-display text-xl font-extrabold leading-tight outline-none lg:text-2xl">
+              {step.title}
+            </h2>
+          </div>
           <Beats step={step} current={beat} times={times} />
           <StepExtras step={step} symbol={symbol} onSymbol={setSymbol} tryParams={tryParams} onTryParams={setTryParams} next={next} />
         </div>
@@ -198,9 +205,10 @@ function Progress({ tour, index, onGo }: { tour: Tour; index: number; onGo: (i: 
           </li>
         ))}
       </ol>
-      <p className="mt-1.5 flex justify-between text-xs text-ink-2">
+      {/* Phones show the current section in the step heading instead. */}
+      <p className="mt-1.5 hidden justify-between text-xs text-ink-2 sm:flex" aria-hidden="true">
         {SECTIONS.map((sec) => (
-          <span key={sec} className={sec === current ? "font-semibold text-ink" : "hidden sm:inline"}>
+          <span key={sec} className={sec === current ? "font-semibold text-ink" : ""}>
             {SECTION_LABEL[sec]}
           </span>
         ))}
@@ -218,9 +226,9 @@ function Beats({ step, current, times }: { step: TourStep; current: number; time
     if (current > 0 && el) el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [current]);
   return (
-    <ol ref={list} className="mt-3 flex flex-col gap-2" aria-label="Explanation">
+    <ol ref={list} className="mt-2 flex flex-col gap-2" aria-label="Explanation">
       {step.beats.map((b, i) => (
-        <li key={i}>
+        <li key={i} className="scroll-mt-24">
           <button
             type="button"
             onClick={() => api.getState().set({ t: times[i] + 0.001, playing: true })}
@@ -288,15 +296,24 @@ function StepExtras({
       {step.misconception && (
         <div className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-[15px]" role="note" aria-label="Common mix-up">
           <p className="font-semibold">Common mix-up</p>
-          <p>
-            <span aria-hidden="true">✗ </span>
-            <span className="sr-only">Wrong: </span>
-            {step.misconception.wrong}
+          {/* SVG marks, not ✗/✓ characters: some phone fonts lack those glyphs. */}
+          <p className="mt-1 flex gap-2">
+            <svg viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 text-warn" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+            <span>
+              <span className="sr-only">Wrong: </span>
+              {step.misconception.wrong}
+            </span>
           </p>
-          <p className="mt-1">
-            <span aria-hidden="true">✓ </span>
-            <span className="sr-only">Right: </span>
-            {step.misconception.right}
+          <p className="mt-1 flex gap-2">
+            <svg viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 text-success" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8.5l3.2 3.2L13 4.8" />
+            </svg>
+            <span>
+              <span className="sr-only">Right: </span>
+              {step.misconception.right}
+            </span>
           </p>
         </div>
       )}
@@ -440,17 +457,41 @@ function Quiz({ quiz }: { quiz: NonNullable<TourStep["quiz"]> }) {
   );
 }
 
+const KEY = [
+  { tone: "force", name: "force", swatch: "bg-force" },
+  { tone: "velocity", name: "velocity", swatch: "bg-vel" },
+  { tone: "accel", name: "acceleration", swatch: "bg-acc" },
+] as const;
+
 function Toolbar({ onReplay }: { onReplay: () => void }) {
   const api = useStageApi();
   const playing = useStage((s) => s.playing);
   const speed = useStage((s) => s.speed);
+  const sceneId = useStage((s) => s.sceneId);
+  const cue = useStage((s) => s.cue);
+  const params = useStage((s) => s.params);
+  const show = useStage((s) => s.show);
+  // The colour key lists only the kinds of arrow on screen right now.
+  const key = useMemo(() => {
+    const tones = new Set<string>();
+    for (const p of getScene(sceneId).frame(0, params, cue).prims) if (p.k === "arrow" && isVisible(p, show)) tones.add(p.tone);
+    return KEY.filter((k) => tones.has(k.tone));
+  }, [sceneId, cue, params, show]);
   return (
-    <div className="flex flex-wrap items-center gap-2 border-y border-line bg-surface px-3 py-2 lg:col-start-1 lg:row-start-2 lg:border-b-0" role="toolbar" aria-label="Animation controls">
-      <button type="button" className="min-h-10 rounded-lg bg-surface-2 px-3 font-semibold" onClick={() => api.getState().set({ playing: !playing })} aria-pressed={!playing}>
-        {playing ? "Pause" : "Play"}
+    <div className="flex flex-wrap items-center gap-1.5 border-y border-line bg-surface px-3 py-2 sm:gap-2 lg:col-start-1 lg:row-start-2 lg:border-b-0" role="toolbar" aria-label="Animation controls">
+      {/* Phones show icons only so the controls and colour key fit on one row; the text stays as the accessible name. */}
+      <button type="button" className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg bg-surface-2 px-2.5 font-semibold sm:px-3" onClick={() => api.getState().set({ playing: !playing })} aria-pressed={!playing}>
+        <svg viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" aria-hidden="true" fill="currentColor">
+          {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5v14l11-7z" />}
+        </svg>
+        <span className="sr-only sm:not-sr-only">{playing ? "Pause" : "Play"}</span>
       </button>
-      <button type="button" className="min-h-10 rounded-lg bg-surface-2 px-3 font-semibold" onClick={onReplay}>
-        Replay
+      <button type="button" className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg bg-surface-2 px-2.5 font-semibold sm:px-3" onClick={onReplay}>
+        <svg viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+          <path d="M4 4.5V9h4.5" />
+        </svg>
+        <span className="sr-only sm:not-sr-only">Replay</span>
       </button>
       <div className="flex rounded-lg bg-surface-2 p-0.5" role="radiogroup" aria-label="Speed">
         {[1, 0.5, 0.25].map((v) => (
@@ -459,11 +500,16 @@ function Toolbar({ onReplay }: { onReplay: () => void }) {
           </button>
         ))}
       </div>
-      <ul className="ms-auto flex items-center gap-3 text-sm" aria-label="Colour key">
-        <li className="flex items-center gap-1.5"><span className="h-1.5 w-5 rounded-full bg-force" aria-hidden="true" />force</li>
-        <li className="flex items-center gap-1.5"><span className="h-1.5 w-5 rounded-full bg-vel" aria-hidden="true" />velocity</li>
-        <li className="hidden items-center gap-1.5 sm:flex"><span className="h-1.5 w-5 rounded-full bg-acc" aria-hidden="true" />acceleration</li>
-      </ul>
+      {key.length > 0 && (
+        <ul className="ms-auto flex items-center gap-2.5 text-sm sm:gap-3" aria-label="Colour key">
+          {key.map((k) => (
+            <li key={k.tone} className="flex items-center gap-1.5">
+              <span className={`h-1.5 w-4 rounded-full sm:w-5 ${k.swatch}`} aria-hidden="true" />
+              {k.name}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
