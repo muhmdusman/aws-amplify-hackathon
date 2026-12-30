@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
 let meta; // the last complete save, read once per worker start
 async function readMeta() {
   if (meta === undefined) {
-    const res = await (await caches.open(META)).match(META_KEY);
+    const res = await caches.match(META_KEY, { cacheName: META }); // doesn't create the cache
     meta = res ? await res.json() : null;
   }
   return meta;
@@ -92,7 +92,7 @@ async function staticFile(req) {
 /** Pages: the network first; the saved copy when the network fails or is very slow. */
 async function page(req, url) {
   const m = await readMeta();
-  const saved = m ? await (await caches.open(PAGES)).match(url.pathname, { ignoreSearch: true, ignoreVary: true }) : undefined;
+  const saved = m ? await caches.match(url.pathname, { cacheName: PAGES, ignoreSearch: true, ignoreVary: true }) : undefined;
   try {
     const net = fetch(req);
     if (!saved) return await net;

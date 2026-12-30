@@ -35,7 +35,7 @@ test("saved lessons open and play offline, including links between them", async 
   await expect(page.getByRole("heading", { level: 1, name: "The simple pendulum" })).toBeVisible();
 });
 
-test("a page that isn't saved shows the offline page, and removing the saved copy works", async ({ page, context }) => {
+test("a page that isn't saved shows the offline page, and removing the saved copies works", async ({ page, context }) => {
   test.setTimeout(150_000);
   await saveLessons(page);
   await context.setOffline(true);
@@ -48,7 +48,8 @@ test("a page that isn't saved shows the offline page, and removing the saved cop
   await page.goto("/learn");
   await page.getByTestId("offline-card").getByRole("button", { name: "Remove saved lessons" }).click();
   await expect(page.getByRole("button", { name: "Save lessons for offline" })).toBeVisible();
-  await context.setOffline(true);
-  await page.goto(`/learn/${TOURS[0].slug}`);
-  await expect(page.getByRole("heading", { level: 1, name: "You're offline" })).toBeVisible();
+  // The saved copies are gone; only the offline page stays. (A deployed site's pages can still
+  // come from the browser's own short-lived cache, so this checks the stored copies directly.)
+  const left = await page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith("nodal-")));
+  expect(left).toEqual(["nodal-shell-v1"]);
 });

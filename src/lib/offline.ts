@@ -23,7 +23,7 @@ export const offlineSupported = () => typeof window !== "undefined" && "serviceW
 export async function readSaved(): Promise<SavedCopy | null> {
   if (!offlineSupported()) return null;
   try {
-    const res = await (await caches.open("nodal-meta")).match("/__nodal/meta");
+    const res = await caches.match("/__nodal/meta", { cacheName: "nodal-meta" }); // doesn't create the cache
     return res ? ((await res.json()) as SavedCopy) : null;
   } catch {
     return null;
