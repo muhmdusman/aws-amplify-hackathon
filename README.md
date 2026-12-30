@@ -8,7 +8,7 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** 10 guided tours and 5 advanced experiments are built and pass every automated check below. None is marked *verified* yet: that happens only after the checks pass on a deployed preview (see `docs/DECISIONS.md` D-26). The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
+> **Status (30 December 2026).** All 10 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
 
 ## Why
 
@@ -45,11 +45,11 @@ Coverage comes from [`content/coverage.json`](content/coverage.json) (`npm run c
 
 | Status | Guided tours | Advanced experiments | Planned topics |
 | --- | --- | --- | --- |
-| verified | 0 | 0 | – |
-| built | 10 | 5 | – |
+| verified | 10 | 0 | – |
+| built | 0 | 5 | – |
 | planned | – | – | 11 |
 
-*built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the same checks also passed on the deployed preview. *planned*: listed under "Coming next" on `/learn`, not built.
+*built*: playable, and the unit, end-to-end and screenshot checks pass on a local production build. *verified*: the end-to-end tests and every-step screenshots also passed on a deployed preview with no console errors. *planned*: listed under "Coming next" on `/learn`, not built.
 
 ## How the science is kept right
 
@@ -125,7 +125,7 @@ npm run build && npm start     # frontend only; votes and share links fall back 
 aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (256 Vitest tests), `npx playwright test` (110 tests on desktop 1440×900 and phone 390×844; 2 are desktop- or phone-only and skip on the other), `npm run test:rls` (needs a backend).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (270 Vitest tests), `npx playwright test` (116 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `npm run test:rls` (needs a backend).
 
 ## Running cost
 
