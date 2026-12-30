@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { updateLessonProgress } from "@/lib/progress";
 import { SceneView } from "../render/SceneView";
-import { isVisible } from "../engine";
+import { cueTime, isVisible } from "../engine";
 import { beatTimes, SECTIONS, UNITS, type Section, type Tour, type TourStep } from "../schema";
 import { getScene } from "../scenes";
 import { createStageStore, StageContext, useReducedMotionSync, useStage, useStageApi, useStageClock, type StageStore } from "../stage";
@@ -141,7 +141,7 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
 
         <div ref={panelRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 lg:px-5" id="tour-panel">
           {/* The step heading stays in view while the sentences scroll under it. */}
-          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1 pt-3 lg:-mx-5 lg:px-5 lg:pt-4">
+          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1 pt-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2.5 after:bg-linear-to-b after:from-surface after:to-transparent lg:-mx-5 lg:px-5 lg:pt-4">
             <p className="text-sm font-semibold text-accent" data-testid="section-label">
               {sectionIndex + 1}. {SECTION_LABEL[step.section]}
             </p>
@@ -457,6 +457,9 @@ function Quiz({ quiz }: { quiz: NonNullable<TourStep["quiz"]> }) {
   );
 }
 
+const SPEEDS = [1, 0.5, 0.25];
+const speedLabel = (v: number) => (v === 1 ? "1×" : v === 0.5 ? "½×" : "¼×");
+
 const KEY = [
   { tone: "force", name: "force", swatch: "bg-force" },
   { tone: "velocity", name: "velocity", swatch: "bg-vel" },
@@ -471,10 +474,14 @@ function Toolbar({ onReplay }: { onReplay: () => void }) {
   const cue = useStage((s) => s.cue);
   const params = useStage((s) => s.params);
   const show = useStage((s) => s.show);
-  // The colour key lists only the kinds of arrow on screen right now.
+  // The colour key lists only the kinds of arrow this step shows. Several moments
+  // are sampled, because an arrow can start at zero length (a cart at rest).
   const key = useMemo(() => {
+    const scene = getScene(sceneId);
+    const def = scene.cues[cue] ?? { duration: Infinity };
     const tones = new Set<string>();
-    for (const p of getScene(sceneId).frame(0, params, cue).prims) if (p.k === "arrow" && isVisible(p, show)) tones.add(p.tone);
+    for (const t of [0, 0.5, 1, 2, 3, 5, 8])
+      for (const p of scene.frame(cueTime(t, def), params, cue).prims) if (p.k === "arrow" && isVisible(p, show)) tones.add(p.tone);
     return KEY.filter((k) => tones.has(k.tone));
   }, [sceneId, cue, params, show]);
   return (
@@ -493,18 +500,27 @@ function Toolbar({ onReplay }: { onReplay: () => void }) {
         </svg>
         <span className="sr-only sm:not-sr-only">Replay</span>
       </button>
-      <div className="flex rounded-lg bg-surface-2 p-0.5" role="radiogroup" aria-label="Speed">
-        {[1, 0.5, 0.25].map((v) => (
+      {/* Phones: one button that steps through the speeds. Wider screens: all three at once. */}
+      <button
+        type="button"
+        className="min-h-10 min-w-11 rounded-lg bg-surface-2 px-2 text-sm font-semibold sm:hidden"
+        onClick={() => api.getState().set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] })}
+        aria-label={`Speed ${speedLabel(speed)}, tap to change`}
+      >
+        {speedLabel(speed)}
+      </button>
+      <div className="hidden rounded-lg bg-surface-2 p-0.5 sm:flex" role="radiogroup" aria-label="Speed">
+        {SPEEDS.map((v) => (
           <button key={v} type="button" role="radio" aria-checked={speed === v} onClick={() => api.getState().set({ speed: v })} className={`min-h-9 rounded-md px-2.5 text-sm font-semibold ${speed === v ? "bg-accent text-accent-ink" : ""}`}>
-            {v === 1 ? "1×" : v === 0.5 ? "½×" : "¼×"}
+            {speedLabel(v)}
           </button>
         ))}
       </div>
       {key.length > 0 && (
-        <ul className="ms-auto flex items-center gap-2.5 text-sm sm:gap-3" aria-label="Colour key">
+        <ul className="ms-auto flex items-center gap-2 text-xs sm:gap-3 sm:text-sm" aria-label="Colour key">
           {key.map((k) => (
-            <li key={k.tone} className="flex items-center gap-1.5">
-              <span className={`h-1.5 w-4 rounded-full sm:w-5 ${k.swatch}`} aria-hidden="true" />
+            <li key={k.tone} className="flex items-center gap-1 sm:gap-1.5">
+              <span className={`h-1.5 w-3 rounded-full sm:w-5 ${k.swatch}`} aria-hidden="true" />
               {k.name}
             </li>
           ))}

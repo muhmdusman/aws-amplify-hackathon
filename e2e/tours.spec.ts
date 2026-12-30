@@ -67,10 +67,18 @@ test("keyboard: arrows move between steps, Space pauses", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 });
 
-test("speed and replay controls work", async ({ page }) => {
+test("speed and replay controls work", async ({ page }, info) => {
   await page.goto("/learn/newtons-second-law");
-  await page.getByRole("radio", { name: "¼×" }).click();
-  await expect(page.getByRole("radio", { name: "¼×" })).toHaveAttribute("aria-checked", "true");
+  if (info.project.name === "mobile") {
+    // Phones have one speed button that steps 1× → ½× → ¼×.
+    const speed = page.getByRole("button", { name: /^Speed/ });
+    await speed.click();
+    await speed.click();
+    await expect(speed).toHaveText("¼×");
+  } else {
+    await page.getByRole("radio", { name: "¼×" }).click();
+    await expect(page.getByRole("radio", { name: "¼×" })).toHaveAttribute("aria-checked", "true");
+  }
   await page.getByRole("button", { name: "Replay" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
