@@ -24,6 +24,16 @@ Nodal's lessons are guided tours: short explanations a student watches step by s
 7. **Test the physics through the scene** in `src/tours/__tests__/`: read `scene.frame(...)` and check the numbers students will see (readouts, arrow lengths, positions).
 8. **Check it like a student.** Run `npm run typecheck && npm run lint && npm test && npm run build && npx playwright test`, then `node scripts/shoot-tours.mjs http://localhost:3100 /tmp/shots <slug>` with `npm start` running, and read every step on the phone screenshots as someone seeing it for the first time.
 
+## Translate a tour
+
+Lessons are in English, Urdu (`ur`, right to left) and Spanish (`es`). A translation is a file per tour and language that lines up with the English steps item by item ([D-28](docs/DECISIONS.md)).
+
+1. **Print a skeleton**: `npx tsx scripts/i18n-dump.mts <tour-id>` prints every string of the tour in order, shaped like `TourText` (`content/i18n/types.ts`).
+2. **Write `content/i18n/<lang>/tours/<tour-id>.ts`** and add it to `content/i18n/<lang>/tours/index.ts`. Keep every list the same length as in English (beats, terms, examples, goals, takeaways, quiz options, law symbols, control options). In `law.latex`, keep every `\sym{key}{...}` so the symbols still light up; translate only words such as subscripts.
+3. **Translate the scene's labels** in `content/i18n/<lang>/labels.ts`, phrase by phrase ("spring pull", "Stretch (cm)"). Numbers and units stay as they are; in Urdu, numbers with units are kept in left-to-right order automatically ([D-30](docs/DECISIONS.md)).
+4. **Use the same words as the other lessons** (D-30 lists them), and keep sentences as short as the English ones.
+5. **Check it**: `npm test` fails if a list is a different length, a sentence was left in English, a formula lost a symbol, a scene draws an untranslated word, or the translated tour breaks a lesson rule. Then shoot it: `node scripts/shoot-tours.mjs http://localhost:3100/<lang> /tmp/shots <slug>` and read every step.
+
 ## Science rules
 
 - Check every formula, constant and number against at least two reliable sources (OpenStax, NASA, NIST and similar) and record it in `docs/SCIENCE_VERIFICATION.md`.
