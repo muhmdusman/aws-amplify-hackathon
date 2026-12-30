@@ -18,10 +18,10 @@ export const springsAndStretching: TourInput = {
   status: "built",
   scene: "springs",
   illustration: "spring",
-  simplifications: ["Spring has no mass", "The bounce dies away quickly", "Slotted masses are 100 g each"],
+  simplifications: ["Spring has no mass", "The bounce dies away quickly", "Slotted masses are 100 g each", "The bend at 4 N is an example value"],
   sources: [
     { title: "OpenStax College Physics 2e, 16.1 Hooke's Law: Stress and Strain Revisited", url: "https://openstax.org/books/college-physics-2e/pages/16-1-hookes-law-stress-and-strain-revisited", usedFor: "F = kx; the force constant (stiffness) in newtons per metre; a stiffer spring has a larger k" },
-    { title: "OpenStax College Physics 2e, 5.3 Elasticity: Stress and Strain", url: "https://openstax.org/books/college-physics-2e/pages/5-3-elasticity-stress-and-strain", usedFor: "Stretch proportional to force for small stretches; greater forces deform permanently" },
+    { title: "OpenStax College Physics 2e, 5.3 Elasticity: Stress and Strain", url: "https://openstax.org/books/college-physics-2e/pages/5-3-elasticity-stress-and-strain", usedFor: "Stretch in proportion to the force for small stretches; for larger forces the graph curves; still larger forces deform it for good" },
     { title: "OpenStax University Physics Vol. 1, 15.1 Simple Harmonic Motion", url: "https://openstax.org/books/university-physics-volume-1/pages/15-1-simple-harmonic-motion", usedFor: "The spring's pull back toward its rest length; a mass on a spring bouncing about where it settles" },
     { title: "NIST: standard acceleration of gravity", url: "https://physics.nist.gov/cgi-bin/cuu/Value?gn", usedFor: "g on Earth (9.80665 m/s², shown as 9.8): a 100 g mass weighs 0.98 N" },
   ],
@@ -154,12 +154,12 @@ export const springsAndStretching: TourInput = {
       cue: "limit",
       stage: "diagram",
       view: GRAPH,
-      alt: "A graph of pull against stretch for a spring pulled too far: the line is straight up to 4 N, then bends as the stretch grows faster.",
+      alt: "A graph of pull against stretch for a spring pulled too far: the line is straight up to 4 N, then bends because the stretch grows faster than the pull.",
       terms: [{ word: "elastic limit", meaning: "The most a spring can be stretched and still go back to its first length." }],
       beats: [
         { text: "Pull too hard and the rule stops working." },
-        { text: "Past about 4 newtons, this spring stretches more and more for each extra newton." },
-        { text: "It has passed its elastic limit. When you let go, it stays longer than before." },
+        { text: "Past about 4 newtons the line bends. Each extra newton stretches it more than the last." },
+        { text: "Pull harder still and it passes its elastic limit. Then it stays longer when you let go." },
       ],
     },
     {
@@ -209,7 +209,7 @@ export const springsAndStretching: TourInput = {
       takeaways: [
         "A stretched spring pulls back. It stops stretching when its pull equals the load.",
         "Twice the pull gives twice the stretch: Hooke's law, F = kx.",
-        "A stiffer spring has a bigger k. Past its elastic limit, the rule no longer works.",
+        "A stiffer spring has a bigger k. Pulled too far, a spring stops following the rule.",
       ],
       quiz: {
         question: "A spring stretches 6 cm with a 3 N load. How far does it stretch with 6 N?",
@@ -219,7 +219,7 @@ export const springsAndStretching: TourInput = {
           { id: "eighteen", text: "18 cm" },
         ],
         correctId: "twelve",
-        why: "Twice the pull gives twice the stretch, as long as the spring stays within its elastic limit.",
+        why: "Twice the pull gives twice the stretch, as long as the spring isn't pulled too far.",
       },
     },
   ],

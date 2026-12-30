@@ -3,9 +3,10 @@
  * "pull" cue a hand pulls its bare end down and lets go, and it bounces back to
  * its rest length. Otherwise it holds slotted 100 g masses and settles where its
  * pull equals their weight, so the stretch is x = F / k with F = m g. Up to its
- * elastic limit the stretch is proportional to the pull; past the limit the
- * spring stretches more and more for each extra newton and is left permanently
- * longer (the "limit" graph).
+ * limit of proportionality the stretch is proportional to the pull; past it the
+ * graph bends and each extra newton stretches the spring more than the last (the
+ * "limit" graph). Pulled harder still, past its elastic limit, it is left
+ * permanently longer (OpenStax College Physics 2e, Figure 5.11).
  */
 import { G0 } from "@/sim/mechanics";
 import type { Frame, Prim, SceneDef } from "../types";
@@ -16,7 +17,7 @@ export const K_SOFT = 10;
 export const K_STIFF = 20;
 /** One slotted mass, kg. */
 export const SLOT = 0.1;
-/** The soft spring obeys Hooke's law up to this pull (N); the "limit" graph bends after it. */
+/** The soft spring obeys Hooke's law up to this pull (N), its limit of proportionality; the "limit" graph bends after it. */
 export const LIMIT_N = 4;
 const MAX_SLOTS = 4;
 const TOP = 2.0;
@@ -36,7 +37,7 @@ export function settle(t: number, x0: number, x1: number, m: number, k: number):
   return x1 + (x0 - x1) * Math.exp(-BETA * t) * (Math.cos(wd * t) + (BETA / wd) * Math.sin(wd * t));
 }
 
-/** Stretch past the elastic limit for the soft spring (m): straight to LIMIT_N, then bending away. */
+/** Stretch of the soft spring pulled too far (m): in proportion to the pull up to LIMIT_N, then bending away. */
 export function stretchPastLimit(F: number, k = K_SOFT): number {
   const x = F / k;
   return F <= LIMIT_N ? x : x + 0.03 * (F - LIMIT_N) ** 2;
