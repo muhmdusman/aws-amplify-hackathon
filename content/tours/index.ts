@@ -8,6 +8,7 @@ import { newtonsFirstLaw } from "./newtons-first-law";
 import { newtonsSecondLaw } from "./newtons-second-law";
 import { newtonsThirdLaw } from "./newtons-third-law";
 import { simplePendulum } from "./simple-pendulum";
+import { springsAndStretching } from "./springs-and-stretching";
 import { typesOfForce } from "./types-of-force";
 import { whatIsAForce } from "./what-is-a-force";
 
@@ -19,6 +20,7 @@ const RAW: TourInput[] = [
   newtonsThirdLaw,
   massAndWeight,
   friction,
+  springsAndStretching,
   simplePendulum,
   momentumAndCollisions,
   circularMotion,

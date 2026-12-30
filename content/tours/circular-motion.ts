@@ -8,7 +8,7 @@ const WIDE = { target: [1.2, 0.25, -0.9] as V3, radius: 2.6, w: 5.2, h: 0.4, dep
 export const circularMotion: TourInput = {
   id: "circular-motion",
   slug: "circular-motion",
-  order: 10,
+  order: 11,
   unit: "motion",
   title: "Circular motion",
   blurb: "Why anything going round in a circle needs a pull toward the centre, and what happens when the pull stops.",

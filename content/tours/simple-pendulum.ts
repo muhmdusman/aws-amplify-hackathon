@@ -6,7 +6,7 @@ const PAIR = { target: [0, 1.5, 0] as [number, number, number], radius: 1.8, w: 
 export const simplePendulum: TourInput = {
   id: "simple-pendulum",
   slug: "simple-pendulum",
-  order: 8,
+  order: 9,
   unit: "oscillations",
   title: "The simple pendulum",
   blurb: "What sets the time of one swing? The length and gravity do. The weight of the bob doesn't, and big swings bend the rule.",

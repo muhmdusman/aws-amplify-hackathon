@@ -215,7 +215,9 @@ test("lessons index: units, filters, search and start path", async ({ page }) =>
   await expect(page.getByRole("heading", { level: 2, name: /06\s*Advanced experiments/ })).toBeVisible();
   await page.getByRole("radio", { name: "All grades" }).click();
   await page.getByLabel("Find a lesson").fill("pendulum");
-  await expect(page.getByRole("link", { name: /^8\.\s*The simple pendulum/ })).toBeVisible();
+  // Lessons are numbered in course order, so the number follows the content.
+  const n = TOURS.findIndex((t) => t.id === "simple-pendulum") + 1;
+  await expect(page.getByRole("link", { name: new RegExp(`^${n}\\.\\s*The simple pendulum`) })).toBeVisible();
   await expect(page.getByRole("link", { name: /^1\.\s*What is a force/ })).toHaveCount(0);
 });
 

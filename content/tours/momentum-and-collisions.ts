@@ -7,7 +7,7 @@ const LANES = { target: [0, 0.6, 0] as V3, radius: 4.4, w: 9.2, h: 1.6, depth: 3
 export const momentumAndCollisions: TourInput = {
   id: "momentum-and-collisions",
   slug: "momentum-and-collisions",
-  order: 9,
+  order: 10,
   unit: "motion",
   title: "Momentum and collisions",
   blurb: "Mass in motion. Why a bump passes momentum on, and why the total never changes.",
