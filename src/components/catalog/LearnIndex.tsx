@@ -157,7 +157,7 @@ export function LearnIndex({ items, units, planned, startPath }: { items: Catalo
             <h2 id={`unit-${u.id}`} className="flex items-baseline gap-3 font-display text-2xl font-extrabold">
               <span className="text-ink-2" dir="ltr">{String(u.n).padStart(2, "0")}</span> {u.title}
             </h2>
-            {u.id === "advanced" && <p className="text-ink-2">The original Nodal experiments, for Class 11–12. They start with a puzzle and expect some algebra.</p>}
+            {u.id === "advanced" && <p className="text-ink-2">The original Nodal experiments, for Grades 11–12. They start with a puzzle and expect some algebra.</p>}
             <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((i) => (
                 <li key={i.id}>
