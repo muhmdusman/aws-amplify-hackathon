@@ -12,7 +12,6 @@
     "test:watch": "vitest",
     "test:rls": "tsx scripts/test-rls.mts",
     "test:e2e": "playwright test",
-    "validate:content": "tsx scripts/validate-content.ts",
     "coverage:table": "tsx scripts/coverage-table.ts"
   },
   "dependencies": {
