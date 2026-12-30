@@ -14,6 +14,14 @@ export const urLabels: Record<string, string> = {
   "Fast car's distance": "تیز گاڑی کا فاصلہ",
   "Slow car's distance": "آہستہ گاڑی کا فاصلہ",
   "Time to go 100 m": "100 m جانے کا وقت",
+  // Maths
+  "1 litre: a 10 cm cube": "1 لیٹر: 10 cm کا مکعب",
+  "Squares so far": "اب تک کے مربعے",
+  "Floor area": "فرش کا رقبہ",
+  "Cubes so far": "اب تک کے مکعب",
+  "Volume": "حجم",
+  "Times the first volume": "پہلے حجم کا کتنا گنا",
+  "Water in the tank": "ٹینک میں پانی",
   // Forces
   force: "قوت",
   "Force (N)": "قوت (N)",

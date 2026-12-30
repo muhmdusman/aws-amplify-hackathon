@@ -103,6 +103,17 @@ const ART: Record<string, React.ReactNode> = {
       <Arrow x1={54} y1={54} x2={28} y2={54} c={F} />
     </>
   ),
+  volume: (
+    <>
+      {[0, 1, 2].map((i) => (
+        <rect key={`b${i}`} x={52 + i * 18} y="46" width="16" height="16" rx="2" fill={OBJ} />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <rect key={`t${i}`} className="art-drop" x={52 + i * 18} y="28" width="16" height="16" rx="2" fill={OBJ2} />
+      ))}
+      <line x1="44" y1="64" x2="116" y2="64" stroke={INK} strokeWidth="3" />
+    </>
+  ),
   speed: (
     <>
       <line x1="10" y1="56" x2="150" y2="56" stroke={INK} strokeWidth="3" />

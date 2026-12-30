@@ -13,9 +13,10 @@ import { pendulumScene } from "./pendulum";
 import { speedScene } from "./speed";
 import { springsScene } from "./springs";
 import { thirdLawScene } from "./thirdLaw";
+import { volumeScene } from "./volume";
 
 export const SCENES: Record<string, SceneDef> = Object.fromEntries(
-  [speedScene, forcesScene, forceTypesScene, inertiaScene, cartRaceScene, thirdLawScene, massWeightScene, frictionScene, springsScene, pendulumScene, collisionsScene, circularScene, cradleScene].map((s) => [s.id, s]),
+  [speedScene, forcesScene, forceTypesScene, inertiaScene, cartRaceScene, thirdLawScene, massWeightScene, frictionScene, springsScene, pendulumScene, collisionsScene, circularScene, volumeScene, cradleScene].map((s) => [s.id, s]),
 );
 
 export function getScene(id: string): SceneDef {

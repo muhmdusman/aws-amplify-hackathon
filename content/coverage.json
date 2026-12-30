@@ -14,6 +14,8 @@
     { "id": "momentum-and-collisions", "title": "Momentum and collisions", "unit": "motion", "grades": ["9", "10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "momentum-and-collisions" },
     { "id": "circular-motion", "title": "Circular motion", "unit": "motion", "grades": ["10", "11"], "subject": "physics", "kind": "tour", "status": "verified", "lessonId": "circular-motion" },
 
+    { "id": "area-and-volume", "title": "Area and volume: how much fits?", "unit": "maths", "grades": ["8"], "subject": "maths", "kind": "tour", "status": "built", "lessonId": "area-and-volume" },
+
     { "id": "limits-dt", "title": "Limits you can watch: shrink Δt", "unit": "advanced", "grades": ["12"], "subject": "maths", "kind": "experiment", "status": "built", "lessonId": "limits-dt" },
     { "id": "projectile-motion", "title": "Projectile motion: two motions, one arc", "unit": "advanced", "grades": ["11"], "subject": "physics", "kind": "experiment", "status": "built", "lessonId": "projectile-motion" },
     { "id": "derivative-secant", "title": "Derivatives: the secant that becomes a tangent", "unit": "advanced", "grades": ["12"], "subject": "maths", "kind": "experiment", "status": "built", "lessonId": "derivative-secant" },

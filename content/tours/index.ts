@@ -1,5 +1,6 @@
 /** All guided tours in course order, validated once at import. */
 import { tourSchema, type Tour, type TourInput } from "@/tours/schema";
+import { areaAndVolume } from "./area-and-volume";
 import { circularMotion } from "./circular-motion";
 import { friction } from "./friction";
 import { massAndWeight } from "./mass-and-weight";
@@ -26,6 +27,7 @@ const RAW: TourInput[] = [
   simplePendulum,
   momentumAndCollisions,
   circularMotion,
+  areaAndVolume,
 ];
 
 export const TOURS: Tour[] = RAW.map((t) => {

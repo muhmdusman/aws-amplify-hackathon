@@ -13,6 +13,14 @@ export const esLabels: Record<string, string> = {
   "Fast car's distance": "Distancia del coche rápido",
   "Slow car's distance": "Distancia del coche lento",
   "Time to go 100 m": "Tiempo para recorrer 100 m",
+  // Maths
+  "1 litre: a 10 cm cube": "1 litro: un cubo de 10 cm",
+  "Squares so far": "Cuadrados hasta ahora",
+  "Floor area": "Área del suelo",
+  "Cubes so far": "Cubos hasta ahora",
+  "Volume": "Volumen",
+  "Times the first volume": "Veces el primer volumen",
+  "Water in the tank": "Agua en el tanque",
   // Forces
   force: "fuerza",
   "Force (N)": "Fuerza (N)",
