@@ -124,6 +124,31 @@ test("try challenges tick off when their target is reached, and stay done", asyn
   await expect(panel(page).getByTestId("challenges")).toContainText("1 of 2 done");
 });
 
+test("a link can open one step, and the address follows the step", async ({ page }) => {
+  await page.goto("/learn/friction?step=graph");
+  await expect(page.locator("main")).toHaveAttribute("data-step", "graph");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/friction\?step=surfaces$/);
+  await page.getByRole("button", { name: /^Step 1:/ }).click();
+  await expect(page).toHaveURL(/\/learn\/friction$/);
+});
+
+test("copy link and read aloud buttons work, and read aloud is remembered", async ({ page, context }, info) => {
+  test.skip(info.project.name !== "desktop", "clipboard permission is granted on desktop Chromium only");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/learn/newtons-second-law?step=acceleration");
+  await panel(page).getByRole("button", { name: /Copy a link to this step/ }).click();
+  await expect(panel(page).getByText("Copied", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/learn\/newtons-second-law\?step=acceleration$/);
+  const read = panel(page).getByRole("button", { name: "Read aloud" });
+  await read.click();
+  await expect(read).toHaveAttribute("aria-pressed", "true");
+  // The animation keeps going even if this browser has no voice to read with.
+  await expect(panel(page).locator("li [aria-current=true]")).not.toHaveText(/Acceleration is how much/, { timeout: 15_000 });
+  await page.reload();
+  await expect(panel(page).getByRole("button", { name: "Read aloud" })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("2D fallback without WebGL draws every step", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/learn/newtons-first-law?webgl=0");

@@ -64,6 +64,26 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
   const firstRender = useRef(true);
   const unit = UNITS.find((u) => u.id === tour.unit)!;
 
+  // A link can open one step: /learn/<tour>?step=<step id>. Read after hydration,
+  // because the page is prerendered at its first step.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("step");
+    const i = id ? tour.steps.findIndex((x) => x.id === id) : -1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from the URL, an outside source, once after hydration
+    if (i > 0) setIndex(i);
+  }, [tour]);
+
+  // Keep the address bar on the current step, so it can be shared (no extra history entries).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (index === 0) url.searchParams.delete("step");
+    else url.searchParams.set("step", step.id);
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [index, step.id]);
+
+  const [readAloud, setReadAloud] = useReadAloud();
+  useNarration(step, beat, times, readAloud);
+
   // Step change: reset the stage for this step.
   useEffect(() => {
     const s = api.getState();
@@ -143,9 +163,12 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
         <div ref={panelRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 lg:px-5" id="tour-panel">
           {/* The step heading stays in view while the sentences scroll under it. */}
           <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1 pt-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2.5 after:bg-linear-to-b after:from-surface after:to-transparent lg:-mx-5 lg:px-5 lg:pt-4">
-            <p className="text-sm font-semibold text-accent" data-testid="section-label">
-              {sectionIndex + 1}. {SECTION_LABEL[step.section]}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-accent" data-testid="section-label">
+                {sectionIndex + 1}. {SECTION_LABEL[step.section]}
+              </p>
+              <StepActions readAloud={readAloud} onReadAloud={setReadAloud} stepTitle={step.title} />
+            </div>
             <h2 ref={headingRef} tabIndex={-1} className="mt-0.5 font-display text-xl font-extrabold leading-tight outline-none lg:text-2xl">
               {step.title}
             </h2>
@@ -185,6 +208,137 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
         </nav>
       </aside>
     </main>
+  );
+}
+
+const READ_KEY = "nodal.readAloud";
+const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
+
+/** The read-aloud choice, kept in this browser. Off on the server, so the first render matches. */
+function useReadAloud(): [boolean, (on: boolean) => void] {
+  const subscribe = useCallback((cb: () => void) => {
+    window.addEventListener("nodal:readaloud", cb);
+    window.addEventListener("storage", cb);
+    return () => {
+      window.removeEventListener("nodal:readaloud", cb);
+      window.removeEventListener("storage", cb);
+    };
+  }, []);
+  const on = useSyncExternalStore(
+    subscribe,
+    () => {
+      try {
+        return canSpeak() && window.localStorage.getItem(READ_KEY) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+  const set = useCallback((v: boolean) => {
+    try {
+      if (v) window.localStorage.setItem(READ_KEY, "1");
+      else window.localStorage.removeItem(READ_KEY);
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+    window.dispatchEvent(new Event("nodal:readaloud"));
+  }, []);
+  return [on, set];
+}
+
+/**
+ * Reads each sentence aloud as it lights up. While a sentence is still being
+ * read, the animation waits at the start of the next one, so words and
+ * pictures stay in step at any reading speed.
+ */
+function useNarration(step: TourStep, beat: number, times: number[], on: boolean) {
+  const api = useStageApi();
+  const playing = useStage((s) => s.playing);
+  useEffect(() => {
+    if (!on || !canSpeak()) {
+      api.getState().set({ holdAt: null });
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const text = beat === 0 ? `${step.title}. ${step.beats[0].text}` : step.beats[beat]?.text;
+    if (!text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = document.documentElement.lang || "en";
+    const hold = times[beat + 1] ?? null;
+    api.getState().set({ holdAt: hold });
+    const release = () => {
+      if (api.getState().holdAt === hold) api.getState().set({ holdAt: null });
+    };
+    u.onend = release;
+    u.onerror = release;
+    synth.speak(u);
+    // Some devices have no voice and never fire onend: never wait longer than a slow reader would.
+    const safety = window.setTimeout(release, 2000 + text.split(/\s+/).length * 600);
+    return () => {
+      window.clearTimeout(safety);
+      u.onend = null;
+      u.onerror = null;
+      synth.cancel();
+      api.getState().set({ holdAt: null });
+    };
+  }, [api, on, step, beat, times]);
+  // Pause and Play also pause and resume the voice.
+  useEffect(() => {
+    if (!on || !canSpeak()) return;
+    if (playing) window.speechSynthesis.resume();
+    else window.speechSynthesis.pause();
+  }, [on, playing]);
+}
+
+/** Read aloud, and copy a link to this exact step. */
+function StepActions({ readAloud, onReadAloud, stepTitle }: { readAloud: boolean; onReadAloud: (on: boolean) => void; stepTitle: string }) {
+  const [copied, setCopied] = useState(false);
+  const speakable = useSyncExternalStore(
+    () => () => {},
+    canSpeak,
+    () => false,
+  );
+  const copy = async () => {
+    const href = window.location.href;
+    try {
+      await navigator.clipboard.writeText(href);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy this link to the step:", href);
+    }
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+  const btn = "grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink";
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      {speakable && (
+        <button type="button" className={`${btn} ${readAloud ? "bg-accent text-accent-ink hover:bg-accent hover:text-accent-ink" : ""}`} aria-pressed={readAloud} onClick={() => onReadAloud(!readAloud)} title={readAloud ? "Stop reading aloud" : "Read aloud"}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+            <path d="M15.5 9a4 4 0 0 1 0 6" />
+            <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+          </svg>
+          <span className="sr-only">Read aloud</span>
+        </button>
+      )}
+      <button type="button" className={btn} onClick={copy} title="Copy a link to this step">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+          <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+        </svg>
+        <span className="sr-only">Copy a link to this step: {stepTitle}</span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Link copied" : ""}
+      </span>
+      {copied && (
+        <span className="text-xs font-semibold text-success" aria-hidden="true">
+          Copied
+        </span>
+      )}
+    </div>
   );
 }
 

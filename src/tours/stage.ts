@@ -28,6 +28,8 @@ export interface StageState {
   orbit: boolean;
   reducedMotion: boolean;
   readouts: Record<string, number>;
+  /** Read-aloud: the clock waits just before this scene time until the current sentence has been spoken. */
+  holdAt: number | null;
   set: (patch: Partial<StageState>) => void;
   tick: (dt: number) => void;
 }
@@ -47,12 +49,16 @@ export function createStageStore(init: Pick<StageState, "sceneId" | "cue" | "par
     orbit: false,
     reducedMotion: false,
     readouts: {},
+    holdAt: null,
     ...init,
     set: (patch) => set(patch),
     tick: (dt) => {
       const s = get();
       if (!s.playing) return;
-      set({ t: s.t + Math.min(dt, 0.1) * s.speed * s.timeScale });
+      let t = s.t + Math.min(dt, 0.1) * s.speed * s.timeScale;
+      // Stop just short of the hold point, so the next sentence doesn't start yet.
+      if (s.holdAt !== null && t > s.holdAt - 1e-3) t = Math.max(s.t, s.holdAt - 1e-3);
+      if (t !== s.t) set({ t });
     },
   }));
 }
