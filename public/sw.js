@@ -51,7 +51,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   const msg = event.data || {};
-  if (msg.type === "save") event.waitUntil(saveAll(String(msg.build || "unknown"), Array.isArray(msg.extra) ? msg.extra : [], event.source));
+  if (msg.type === "save") event.waitUntil(saveAll(String(msg.build || "unknown"), Array.isArray(msg.extra) ? msg.extra : [], event.source, typeof msg.lang === "string" ? msg.lang : "en"));
   else if (msg.type === "remove") event.waitUntil(removeAll(event.source));
 });
 
@@ -149,11 +149,12 @@ async function savePage(pages, files, path, seen) {
   await pages.put(path, res);
 }
 
-async function saveAll(build, extra, client) {
+async function saveAll(build, extra, client, lang) {
   const tell = (m) => client && client.postMessage(m);
   try {
     const list = await (await fetch("/offline-pages.json", { cache: "reload" })).json();
-    const paths = list.pages;
+    // English pages, plus the student's own language when it isn't English.
+    const paths = [...list.pages, ...((list.byLang && list.byLang[lang]) || [])];
     const pages = await caches.open(PAGES);
     const files = await caches.open(STATIC + build);
     const seen = new Set();
@@ -164,7 +165,7 @@ async function saveAll(build, extra, client) {
     }
     for (const path of extra) if (typeof path === "string" && path.startsWith("/_next/static/")) await saveAsset(files, path, seen).catch(() => {});
     // Complete: record it, then drop pages no longer listed and older builds' files.
-    const record = { build, pages: paths, savedAt: Date.now() };
+    const record = { build, lang, pages: paths, savedAt: Date.now() };
     await (await caches.open(META)).put(META_KEY, new Response(JSON.stringify(record), { headers: { "Content-Type": "application/json" } }));
     meta = record;
     for (const req of await pages.keys()) if (!paths.includes(new URL(req.url).pathname)) await pages.delete(req);

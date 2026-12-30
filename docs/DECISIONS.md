@@ -140,3 +140,16 @@ Nodal is for students whose connection may be slow, shared or missing, so every 
 - **Saved lessons follow updates.** The page knows its build id (`NODAL_BUILD`, the git commit); if the saved copy is older, it is downloaded again in the background while online.
 
 If the 3D code can't be downloaded at all, the lesson keeps its 2D view instead of failing.
+
+## D-28 Lessons in other languages: Urdu and Spanish first (2026-12-30)
+
+The owner asked for a language choice. Urdu comes first (the owner's language, and Pakistani students study physics in Urdu-medium schools, written right to left), then Spanish for reach. English keeps its addresses; other languages live under a prefix (`/ur/learn/friction`), so every page is still prerendered and needs no server code to pick a language.
+
+- **One page component, several routes.** English pages sit in an `(en)` route group and the others under `[lang]`; both render the same components with a `lang`. A single root layout stays (so the 404 page keeps working); `lang` and `dir` go on `<html>` from a script in `<head>` before paint, and a wrapper carries them in the HTML too.
+- **Interface text** is one dictionary per language, typed from English, so a missing string fails the build.
+- **Lesson text** is a file per tour and language that lines up with the English steps item by item; anything missing falls back to English, and tests check every list has the same length and the translated tour still passes the lesson rules. A tour without a translation is listed as "in English for now" and links to the English page, rather than mixing languages on one page.
+- **Scene labels** are written in English by the scene code and translated phrase by phrase in both renderers, so the physics code doesn't change per language; a test checks every word any scene draws has a translation.
+- **Voice**: Read aloud speaks the page's language with a matching device voice, and says so when the device has none (many have no Urdu voice).
+- **Urdu font**: Noto Nastaliq Urdu, loaded only when a page shows Urdu text (its `unicode-range` covers Arabic script only), with taller line heights for Nastaliq.
+
+Rejected: translating on the fly in the browser (a flash of English, no prerendered HTML in the language) and a proxy that picks the language per request (server work on every page view).

@@ -8,13 +8,15 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
+> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. Live at **https://nodal.amplify.app**, where the tour and offline tests and every-step screenshots also passed after the last merge ([production checks](docs/evidence/production/)).
 
 ## Why
 
 Many students meet forces and motion as words and formulas to memorise, often without a lab to try anything in. The ideas never get a chance to make sense, so the classic mix-ups survive: "moving things need a force to keep moving", "a heavier pendulum swings faster", "the ball is thrown outward when the string is cut".
 
 Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, needs no account, and once the lessons are saved on the device it works with no internet at all.
+
+**Languages:** English, Urdu (اردو, right to left) and Spanish (Español). Pick one from the globe in the header; lessons, buttons, scene labels and the Read aloud voice all change. Translated so far: What is a force? in Urdu and Spanish; more lessons follow, and untranslated ones open in English.
 
 ## How a guided tour works
 
@@ -28,7 +30,7 @@ Every tour has the same seven parts, so students always know where they are:
 6. **Now you try.** 1 to 3 controls and one suggestion ("Make the string four times longer. What happens to the period?").
 7. **Recap.** Three takeaways and an optional quick check that explains its answer.
 
-Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) work in every step. Arrows keep one colour everywhere: **red for force, blue for velocity, green for acceleration, purple for momentum**. Graphs and free-body diagrams are drawn as flat 2D diagrams, because they explain better that way.
+Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) work in every step. **Read aloud** reads each sentence in time with the animation, then explains the step: what the picture shows (as a caption too), new words, the common mix-up, the rule and what each symbol means (the symbol lights up while it is explained), examples, challenges and the recap. Arrows keep one colour everywhere: **red for force, blue for velocity, green for acceleration, purple for momentum**. Graphs and free-body diagrams are drawn as flat 2D diagrams, because they explain better that way.
 
 ## What exists today
 

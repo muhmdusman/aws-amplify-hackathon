@@ -47,7 +47,7 @@ for (const slug of slugs) {
       await page.keyboard.press("Shift");
       await page.waitForSelector('[data-scene-mode="3d"]', { timeout: 20000 }).catch(() => problems.push(`${slug} ${vp}: 3D did not start`));
     }
-    const total = Number((await counter.textContent()).match(/of (\d+)/)[1]);
+    const total = Number(await page.locator("main[data-steps]").getAttribute("data-steps"));
     for (let i = 1; i <= total; i++) {
       // Software WebGL can stall for a moment when a step mounts new objects, and the
       // stage clock skips stalls; wait for smooth frames so every shot shows the same moment.
@@ -56,7 +56,7 @@ for (const slug of slugs) {
       const step = await page.locator("main[data-step]").getAttribute("data-step");
       await page.screenshot({ path: path.join(dir, `${String(i).padStart(2, "0")}-${step}-${vp}${query ? "-2d" : ""}${theme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 62 });
       shots++;
-      if (i < total) await page.getByRole("button", { name: "Next", exact: true }).click();
+      if (i < total) await page.getByTestId("next-step").click();
     }
     await ctx.close();
   }

@@ -2,6 +2,7 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLang } from "@/i18n/LangProvider";
 import type { TourStep } from "../schema";
 
 const OPTS = { throwOnError: false, output: "html" as const, strict: "ignore" as const, trust: (c: { command: string }) => c.command === "\\htmlData" };
@@ -21,6 +22,7 @@ export function LawCard({ law, active, onHover }: { law: NonNullable<TourStep["l
   const keys = useMemo(() => [...law.latex.matchAll(/\\sym\{([A-Za-z0-9]+)\}/g)].map((m) => m[1]), [law.latex]);
   // Click pins a symbol; hover and focus preview one without changing the pin.
   const [pinned, setPinned] = useState<number | null>(null);
+  const { dict } = useLang();
 
   useEffect(() => {
     const host = eq.current;
@@ -32,10 +34,10 @@ export function LawCard({ law, active, onHover }: { law: NonNullable<TourStep["l
   }, [active, keys]);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4" aria-label="The rule">
+    <section className="rounded-2xl border border-line bg-surface p-4" aria-label={dict.player.rule}>
       <p className="text-[17px] leading-relaxed">{law.words}</p>
       <div ref={eq} className="law-eq my-3 overflow-x-auto rounded-xl bg-surface-2 px-3 py-4 text-center text-2xl" dir="ltr" role="math" aria-label={law.spoken} dangerouslySetInnerHTML={{ __html: html }} />
-      <ul className="flex flex-col gap-1.5" aria-label="What each symbol means">
+      <ul className="flex flex-col gap-1.5" aria-label={dict.player.symbols}>
         {law.symbols.map((s, i) => (
           <li key={s.name}>
             <button
