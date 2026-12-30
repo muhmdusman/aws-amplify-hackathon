@@ -21,25 +21,14 @@ export function collide(t: number, mA: number, uA: number, mB: number, uB: numbe
   const [vA, vB] = sticky ? [sticky1D(mA, uA, mB, uB), sticky1D(mA, uA, mB, uB)] : elastic1D(mA, uA, mB, uB);
   const xAc = xA0 + uA * tc;
   const xBc = xB0 + uB * tc;
-  const dt = t - tc;
-  let xA = xAc + vA * dt;
-  let xB = xBc + vB * dt;
-  let fa = vA;
-  let fb = vB;
-  // Bumpers at the ends simply stop a cart (end of the track).
-  if (xB > END) {
-    xB = END;
-    fb = 0;
-    if (sticky) {
-      xA = END - 2 * HALF;
-      fa = 0;
-    }
-  }
-  if (xA < -END) {
-    xA = -END;
-    fa = 0;
-  }
-  return { xA, xB, vA: fa, vB: fb, hit: true, tc };
+  // The picture freezes when a cart reaches the end of the track. A bumper
+  // stopping it would be an outside force, and the total momentum shown
+  // would drop to zero, as if momentum had been lost in the collision.
+  const tB = vB > 0 ? tc + (END - xBc) / vB : Infinity;
+  const tA = vA < 0 ? tc + (-END - xAc) / vA : Infinity;
+  const stopAt = Math.min(tA, tB);
+  const dt = Math.min(t, stopAt) - tc;
+  return { xA: xAc + vA * dt, xB: xBc + vB * dt, vA, vB, hit: true, tc, stopAt };
 }
 
 function track(): Prim[] {

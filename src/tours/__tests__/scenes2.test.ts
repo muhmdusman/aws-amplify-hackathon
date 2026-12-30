@@ -154,6 +154,23 @@ describe("collisions (lesson 9)", () => {
       expect(r.pNow).toBeCloseTo(r.pBefore, 10);
     }
   });
+  it("the total shown never changes during the whole animation, even when a cart reaches the end", () => {
+    const s = getScene("collisions");
+    const cases: [string, Record<string, number>][] = [
+      ["bounce", s.defaults],
+      ["stick", s.defaults],
+      ["lightHeavy", s.defaults],
+      ...[1, 3, 5].flatMap((mA) => [1, 5].flatMap((mB) => [0, 1].map((sticky) => ["try", { ...s.defaults, mA, mB, sticky }] as [string, Record<string, number>]))),
+    ];
+    for (const [cue, p] of cases)
+      for (let t = 0; t <= 6; t += 0.25) {
+        const f = s.frame(t, p, cue);
+        expect(f.readouts!.pNow, `${cue} ${JSON.stringify(p)} at ${t}s`).toBeCloseTo(f.readouts!.pBefore, 10);
+        const bar = f.prims.find((x) => x.id === "p-total");
+        if (bar?.k !== "bar") throw new Error("total bar");
+        expect(bar.value).toBeCloseTo(f.readouts!.pBefore, 10);
+      }
+  });
   it("equal carts, bouncy: the first stops and the second takes its speed", () => {
     const c = collide(2.5, 1, 2, 1, 0, false);
     expect(c.hit).toBe(true);
