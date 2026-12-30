@@ -8,7 +8,7 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** 10 guided tours and 5 advanced experiments are built and pass every automated check below. None is marked *verified* yet: that happens only after the checks pass on the deployed preview. The redesign is in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3); the production site still serves the earlier version until that PR is merged.
+> **Status (30 December 2026).** 10 guided tours and 5 advanced experiments are built and pass every automated check below. None is marked *verified* yet: that happens only after the checks pass on a deployed preview (see `docs/DECISIONS.md` D-26). The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
 
 ## Why
 

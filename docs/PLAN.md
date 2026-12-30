@@ -1,49 +1,36 @@
 # Nodal — Build Plan
 
-Deadline: **Jan 15, 2027 11:59 PM PST**. Feature freeze: **Jan 10, 2027** (PKT). Target submit: **Jan 14, 2027**.
-Today: Dec 29, 2026 → 16 days left.
+Deadline: **Jan 15, 2027 11:59 PM PST**. Feature freeze: **Jan 10, 2027**. Target submit: **Jan 14, 2027**.
+Updated: Dec 30, 2026 → 16 days left.
 
 Re-read this file, `PROGRESS.md` and `DECISIONS.md` at the start of every session.
 
 ## Architecture (one paragraph)
 
-Next.js 16 App Router, statically prerendered on Amplify Gen 3's CDN. Each lesson is a Zod-validated TS object in `content/lessons/`. Physics/maths kernels live in `src/sim/` with no React or three imports and are tested against closed-form answers. A lesson page loads a shared Lesson Player (6-step loop) and lazy-loads one 3D scene with `next/dynamic({ ssr: false })`; a 2D canvas fallback renders the same kernel when WebGL is missing. A zustand store holds lesson parameters; the scene, sliders and the interactive equation all read and write it. The Amplify backend (Postgres + Better Auth + PostgREST) stores anonymous prediction votes, shared challenge presets, and optional signed-in progress and teacher packs, all behind RLS.
+Next.js 16 App Router, every page prerendered and served from Amplify Gen 3's CDN. A guided tour is a Zod-validated TypeScript object in `content/tours/`: steps made of timed sentences (beats), a camera view and a scene cue. Scenes (`src/tours/scenes/`) are pure frame functions built on tested physics kernels (`src/sim/`); a three.js renderer and a 2D canvas renderer draw the same primitives, and the 2D one draws first. The five original lessons (`content/lessons/`, six-step player) are kept as advanced experiments and use the Amplify backend (PostgreSQL, Data API, row level security) for anonymous prediction votes and share links. Progress stays in the browser.
 
 ## Milestones
 
-### M0 — Phase 0 (done Dec 29)
-Requirements, Amplify notes, skills, toolkit log, brand, scaffold, `local init`.
+### M0–M2 (done Dec 29)
+Phase 0, scaffold, first five lessons, backend migrations, RLS test script, CI.
 
-### M1 — Core engine + first 5 flagship lessons (Dec 29 – Dec 31)
-1. `src/sim/`: fixed-timestep integrators (Euler, semi-implicit Euler, RK4), projectile (with optional linear drag), orbit/pendulum/spring, secant/tangent, Riemann disks, + Vitest analytical tests.
-2. `src/lib/schema/lesson.ts` (Zod) + `content/coverage.json` + `src/locales/en.json`.
-3. Lesson Player: stepper (Hook → Predict → Play → Explain → Challenge → Check), control rail / mobile bottom sheet ≤ 35 vh, interactive equation, challenge hold-timer + 2-tier hints, misconception quiz, share.
-4. Scenes: L1 Limits via Δt (orbit), L5 Projectile, L2 Derivatives, L3 Integration (disks), L6 Break-it Sandbox.
-5. 2D fallback for each of the five.
-6. Landing page with live hero (Δt orbit).
+### M3 — Guided-tour redesign (done Dec 30, merged in PR #3)
+Tour engine, two renderers, 10 tours, landing page, `/learn` index, player fixes for the experiments, evidence, docs.
 
-### M2 — Backend (Dec 30 – Jan 1; local verification needs Docker)
-1. Migrations: `prediction_votes` + `prediction_counts()` RPC, `shared_challenges` + `create_shared_challenge()` RPC, `user_progress`, `challenge_packs`.
-2. `src/lib/backend.ts` client with graceful no-backend mode.
-3. `scripts/test-rls.ts` (A/B/anon) → `npm run test:rls`.
-4. Sign-in UI (optional), progress import from localStorage, Teacher Pack builder.
+### M4 — Verify on a deployed preview (Dec 31)
+Run the end-to-end suite and every-step screenshots against a preview; set tours to `verified` when they pass (D-26). Production check once the owner shares its URL.
 
-### M3 — Remaining 5 Wave 1 lessons + screens (Jan 1 – Jan 4)
-L7 Waves/interference, L8 E&M Lorentz force, L9 Atomic structure & bonding, L10 DNA replication fork, L4 Newton's laws. Screens: `/explore`, `/map`, `/search` + Cmd/Ctrl+K, `/c/[code]`, `/dashboard`, `/about`. Dark/light themes.
+### M5 — More tours and student features (Dec 31 – Jan 8)
+1. New tours from "Coming next", reusing scenes: springs and stretching, speed–velocity–acceleration graphs, work and energy, waves, gravity and orbits.
+2. No-backend features for students and classrooms: read-aloud narration in step with the animation, links to a single step, a presenter mode, offline use after the first visit.
+3. Each in its own small pull request with a preview check.
 
-### M4 — Wave 1 Quality Gate (Jan 4 – Jan 6)
-Playwright desktop + mobile, WebGL-off, reduced motion, axe, screenshots to `docs/evidence/`, Lighthouse mobile JSON. Fix everything found.
+### M6 — Freeze and submission (Jan 10 – Jan 14)
+Student tests (`USER_TEST_PLAN.md`), fixes, ARTICLE, VIDEO_SCRIPT, JUDGE_RUBRIC_MAP, SUBMISSION_CHECKLIST, final production deploy with the owner's approval.
 
-### M5 — Wave 2 via shared engines (Jan 6 – Jan 10, freeze)
-Graph/calculus, vector mechanics, wave/optics/thermo, E&M circuits, matter/chemistry, life science engines. Promote lessons to `verified` only after the gate passes.
+## Human actions needed
 
-### M6 — Hardening + submission (Jan 11 – Jan 14)
-Student tests, fixes, production deploy (human approval), README/ARTICLE/VIDEO_SCRIPT/JUDGE_RUBRIC_MAP/SUBMISSION_CHECKLIST.
-
-## Human actions needed (blocking cloud steps only)
-
-1. `aws login` (or provide credentials) in an environment that has the CLI ≥ 2.43, then the agent runs `aws amplifygen3 deploy` to `preview`.
-2. A machine with Docker for `aws amplifygen3 local run` + `npm run test:rls`, or approval to run the RLS test against the `preview` backend (creates and deletes 2 test users).
-3. Confirm country eligibility in the official Rules.
-4. Approve each `production` deploy.
-5. Record the video and write the personal-story parts of the article.
+1. Share the production URL (no AWS credentials in this sandbox to read it).
+2. Approve production deploys (merging to `main` deploys production).
+3. A machine with Docker, or approval to run `npm run test:rls` against a preview backend (it creates two test users).
+4. Record the video and write the personal parts of the article.
