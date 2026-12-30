@@ -8,7 +8,7 @@ Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. The redesign was merged to `main` in [pull request #3](https://github.com/muhmdusman/aws-amplify-hackathon/pull/3).
+> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. Live at **https://nodal.amplify.app**, where the tour and offline tests and every-step screenshots also passed after the last merge ([production checks](docs/evidence/production/)).
 
 ## Why
 
