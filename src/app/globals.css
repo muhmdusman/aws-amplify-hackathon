@@ -132,8 +132,16 @@ body {
 html:lang(ur) body {
   line-height: 1.9;
 }
-html:lang(ur) :is(.leading-tight, .leading-snug, .leading-none, [class*="leading-["]) {
+/* Small text sizes set their own tight line height; Nastaliq needs the room there too. */
+html:lang(ur) :is(.text-xs, .text-sm) {
+  line-height: 1.85;
+}
+html:lang(ur) :is(.leading-tight, .leading-snug, .leading-none, [class*="leading-["]):not(h1, h2, h3) {
   line-height: 1.65;
+}
+/* Headings: at big sizes the tall letters and deep tails would reach the lines above and below. */
+html:lang(ur) :is(h1, h2, h3) {
+  line-height: 2;
 }
 html:lang(ur) .leading-relaxed {
   line-height: 2;
