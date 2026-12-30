@@ -42,6 +42,11 @@ for (const slug of slugs) {
     fs.mkdirSync(dir, { recursive: true });
     const counter = page.getByTestId("step-counter");
     await counter.waitFor();
+    // Tour pages load three.js after the first key press or tap: press a harmless key.
+    if (!query) {
+      await page.keyboard.press("Shift");
+      await page.waitForSelector('[data-scene-mode="3d"]', { timeout: 20000 }).catch(() => problems.push(`${slug} ${vp}: 3D did not start`));
+    }
     const total = Number((await counter.textContent()).match(/of (\d+)/)[1]);
     for (let i = 1; i <= total; i++) {
       // Software WebGL can stall for a moment when a step mounts new objects, and the

@@ -14,6 +14,11 @@ await page.goto(`${base}/learn/${slug}${query}`, { waitUntil: "load" });
 const counter = page.getByTestId("step-counter");
 await counter.waitFor();
 const total = Number((await counter.textContent()).match(/of (\d+)/)[1]);
+// three.js loads after the first key press or tap.
+if (!query) {
+  await page.keyboard.press("Shift");
+  await page.waitForSelector('[data-scene-mode="3d"]', { timeout: 20000 });
+}
 await page.waitForTimeout(1500);
 for (let i = 1; i <= total; i++) {
   const step = await page.locator("main[data-step]").getAttribute("data-step");

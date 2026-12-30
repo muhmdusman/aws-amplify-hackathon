@@ -46,7 +46,7 @@ export function Dashboard({ items }: { items: CatalogItem[] }) {
           const v = done(p[i.id], i);
           return (
             <li key={i.id}>
-              <Link href={i.href} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 hover:border-accent">
+              <Link href={i.href} prefetch={false} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 hover:border-accent">
                 <Ring value={v} label={v >= 1 ? "Finished" : v > 0 ? "Started" : "Not started"} />
                 <span className="font-semibold">{i.title}</span>
                 <span className="ms-auto shrink-0 text-xs text-ink-2">{v >= 1 ? "Finished" : v > 0 ? "In progress" : i.unitTitle}</span>

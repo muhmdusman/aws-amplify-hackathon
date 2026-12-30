@@ -122,7 +122,8 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
   return (
     <main id="main" className="grid h-[calc(100dvh-3.5rem)] grid-rows-[minmax(0,44fr)_auto_minmax(0,56fr)] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:grid-rows-[minmax(0,1fr)_auto]" data-tour={tour.id} data-step={step.id}>
       <section className="relative min-h-0 bg-bg lg:col-start-1 lg:row-start-1" aria-label="Animation">
-        <SceneView label={step.alt} />
+        {/* The 2D canvas draws at once; three.js loads after the first tap or key press, or 6 s, so a phone stays responsive while the page starts. */}
+        <SceneView label={step.alt} defer="interaction" />
       </section>
 
       <Toolbar onReplay={replay} />

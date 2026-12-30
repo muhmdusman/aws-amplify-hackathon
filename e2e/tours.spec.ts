@@ -113,6 +113,16 @@ test("2D fallback without WebGL draws every step", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the 2D canvas shows first; 3D takes over after the first tap", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/learn/newtons-second-law");
+  await expect(page.getByTestId("scene-2d")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "3d", { timeout: 20_000 });
+  await expect(page.getByTestId("scene-3d")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("diagram steps use the 2D graph", async ({ page }) => {
   const t = TOURS.find((x) => x.id === "simple-pendulum")!;
   const i = t.steps.findIndex((s) => s.stage === "diagram");
