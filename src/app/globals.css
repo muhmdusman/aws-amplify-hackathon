@@ -286,3 +286,7 @@ input[type="range"].lab-range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .lesson-art * { animation: none !important; }
 }
+
+/* A met challenge pops once (the reduced-motion rule above shortens it to nothing). */
+@keyframes goal-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.goal-pop { animation: goal-pop 420ms ease-out 1; }

@@ -184,6 +184,10 @@ export const momentumAndCollisions: TourInput = {
         },
       ],
       suggestion: "Make cart B much heavier than A. Does A bounce back?",
+      goals: [
+        { text: "Give the carts a total momentum of 8 kg·m/s.", readout: "pBefore", min: 7.999, max: 8.001 },
+        { text: "Keep less than half of the movement energy.", readout: "ke", max: 49.9 },
+      ],
     },
     {
       id: "recap",

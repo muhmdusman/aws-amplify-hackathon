@@ -171,6 +171,10 @@ export const newtonsThirdLaw: TourInput = {
         { kind: "range", id: "F", label: "Spring push", min: 8, max: 40, step: 2, unit: "N", decimals: 0 },
       ],
       suggestion: "Make cart B three times heavier than cart A. Which moves faster?",
+      goals: [
+        { text: "Make cart A move off slower than 1 m/s.", readout: "vA", max: 0.999 },
+        { text: "Make cart B move off faster than 8 m/s.", readout: "vB", min: 8.001 },
+      ],
     },
     {
       id: "recap",

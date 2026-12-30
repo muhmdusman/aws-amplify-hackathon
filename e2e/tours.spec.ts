@@ -107,6 +107,23 @@ test("recap quiz explains the answer", async ({ page }) => {
   await expect(panel(page).getByRole("link", { name: t.sources[0].title })).toHaveAttribute("href", t.sources[0].url);
 });
 
+test("try challenges tick off when their target is reached, and stay done", async ({ page }) => {
+  const t = TOURS.find((x) => x.id === "friction")!;
+  const i = t.steps.findIndex((s) => s.section === "try");
+  await page.goto(`/learn/${t.slug}`);
+  await page.getByRole("button", { name: new RegExp(`^Step ${i + 1}:`) }).click();
+  const goals = panel(page).getByTestId("challenges");
+  await expect(goals).toContainText("0 of 2 done");
+  await panel(page).getByRole("radio", { name: "Ice" }).click();
+  await panel(page).getByRole("slider", { name: /Box mass/ }).fill("1");
+  await expect(goals.locator("li").first()).toHaveAttribute("data-done", "true");
+  await expect(goals).toContainText("1 of 2 done");
+  // Saved in this browser: still done after a reload.
+  await page.reload();
+  await page.getByRole("button", { name: new RegExp(`^Step ${i + 1}:`) }).click();
+  await expect(panel(page).getByTestId("challenges")).toContainText("1 of 2 done");
+});
+
 test("2D fallback without WebGL draws every step", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/learn/newtons-first-law?webgl=0");

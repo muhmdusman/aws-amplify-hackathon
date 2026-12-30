@@ -4,8 +4,8 @@
  * Desktop: scene left, narration right. Phone: scene on top, narration below.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { updateLessonProgress } from "@/lib/progress";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { readProgress, updateLessonProgress } from "@/lib/progress";
 import { SceneView } from "../render/SceneView";
 import { cueTime, isVisible } from "../engine";
 import { beatTimes, SECTIONS, UNITS, type Section, type Tour, type TourStep } from "../schema";
@@ -332,6 +332,7 @@ function StepExtras({
         </ul>
       )}
       {step.section === "try" && step.controls && <TryControls step={step} tryParams={tryParams} onTryParams={onTryParams} />}
+      {step.section === "try" && step.goals && step.goals.length > 0 && <Challenges tourId={tour.id} goals={step.goals} />}
       {step.readouts.length > 0 && <Readouts ids={step.readouts} />}
       {step.takeaways && (
         <ol className="flex flex-col gap-2" aria-label="Takeaways">
@@ -436,6 +437,70 @@ function TryControls({ step, tryParams, onTryParams }: { step: TourStep; tryPara
         ),
       )}
     </div>
+  );
+}
+
+type Goal = NonNullable<TourStep["goals"]>[number];
+export const goalMet = (g: Goal, v: number | undefined) => v !== undefined && !Number.isNaN(v) && (g.min === undefined || v >= g.min) && (g.max === undefined || v <= g.max);
+
+/** Challenges already met for a tour, read from this browser's progress (updates when progress changes). */
+function useStoredGoals(tourId: string): number[] {
+  const subscribe = useCallback((cb: () => void) => {
+    window.addEventListener("nodal:progress", cb);
+    window.addEventListener("storage", cb);
+    return () => {
+      window.removeEventListener("nodal:progress", cb);
+      window.removeEventListener("storage", cb);
+    };
+  }, []);
+  const snap = useSyncExternalStore(
+    subscribe,
+    () => (readProgress()[tourId]?.goalsDone ?? []).join(","),
+    () => "",
+  );
+  return useMemo(() => (snap ? snap.split(",").map(Number) : []), [snap]);
+}
+
+/** "Now you try" challenges: each is met once its readout reaches the target, and stays met. */
+function Challenges({ tourId, goals }: { tourId: string; goals: Goal[] }) {
+  const values = useStage((s) => s.readouts);
+  const stored = useStoredGoals(tourId);
+  const metNow = goals.map((g, i) => (goalMet(g, values[g.readout]) ? i : -1)).filter((i) => i >= 0);
+  const newly = metNow.filter((i) => !stored.includes(i)).join(",");
+  // Saving is the only side effect; the saved list then flows back through useStoredGoals.
+  useEffect(() => {
+    if (newly) updateLessonProgress(tourId, { goalsDone: newly.split(",").map(Number) });
+  }, [newly, tourId]);
+  const done = new Set([...stored, ...metNow]);
+  return (
+    <section className="rounded-2xl border border-line p-3" aria-labelledby="goals-title" data-testid="challenges">
+      <p id="goals-title" className="font-semibold">
+        Challenges{" "}
+        <span className="text-sm font-normal text-ink-2" aria-live="polite">
+          {done.size} of {goals.length} done
+        </span>
+      </p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {goals.map((g, i) => {
+          const ok = done.has(i);
+          return (
+            <li key={g.text} className="flex items-start gap-2 text-[15px]" data-done={ok ? "true" : "false"}>
+              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${ok ? "goal-pop border-success bg-success text-white" : "border-line"}`} aria-hidden="true">
+                {ok && (
+                  <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 8.5l3.2 3.2L13 4.8" />
+                  </svg>
+                )}
+              </span>
+              <span>
+                {g.text}
+                <span className="sr-only">{ok ? " (done)" : " (not done yet)"}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

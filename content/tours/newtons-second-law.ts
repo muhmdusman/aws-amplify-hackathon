@@ -189,6 +189,10 @@ export const newtonsSecondLaw: TourInput = {
         { kind: "range", id: "m", label: "Mass", min: 1, max: 8, step: 1, unit: "kg", decimals: 0 },
       ],
       suggestion: "Double the mass. What happens to the acceleration?",
+      goals: [
+        { text: "Get an acceleration above 5 m/s².", readout: "a", min: 5.001 },
+        { text: "Get an acceleration of exactly 0.5 m/s².", readout: "a", min: 0.499, max: 0.501 },
+      ],
     },
     {
       id: "recap",

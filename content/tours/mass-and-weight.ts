@@ -172,6 +172,10 @@ export const massAndWeight: TourInput = {
         },
       ],
       suggestion: "Keep 1 kg and switch worlds. What changes, and what stays the same?",
+      goals: [
+        { text: "Make the reading go above 20 N.", readout: "weight", min: 20.001 },
+        { text: "Get the reading below 1 N.", readout: "weight", max: 0.999 },
+      ],
     },
     {
       id: "recap",

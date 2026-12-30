@@ -179,6 +179,10 @@ export const whatIsAForce: TourInput = {
         { kind: "range", id: "right", label: "Pull to the right", min: 0, max: 10, step: 1, unit: "N", decimals: 0 },
       ],
       suggestion: "Make both pulls equal. Does the box move?",
+      goals: [
+        { text: "Balance the pulls so the net force is zero.", readout: "net", min: -0.001, max: 0.001 },
+        { text: "Make a net force of 5 N to the left.", readout: "net", min: -5.001, max: -4.999 },
+      ],
     },
     {
       id: "recap",

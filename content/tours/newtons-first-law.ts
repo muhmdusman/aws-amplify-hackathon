@@ -178,6 +178,10 @@ export const newtonsFirstLaw: TourInput = {
         { kind: "range", id: "v0", label: "Push speed", min: 0.5, max: 3, step: 0.1, unit: "m/s", decimals: 1 },
       ],
       suggestion: "Set friction to 0. Does the puck ever stop?",
+      goals: [
+        { text: "Make the puck slide more than 3 m before it stops.", readout: "stop", min: 3.001 },
+        { text: "Make the puck never stop.", readout: "stop", min: 1e9 },
+      ],
     },
     {
       id: "recap",

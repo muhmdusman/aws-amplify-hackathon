@@ -158,6 +158,10 @@ export const circularMotion: TourInput = {
         { kind: "range", id: "m", label: "Ball mass", min: 0.1, max: 2, step: 0.1, unit: "kg", decimals: 1 },
       ],
       suggestion: "Double the speed. How much does the string's pull change?",
+      goals: [
+        { text: "Make the string pull harder than 20 N.", readout: "F", min: 20.001 },
+        { text: "Make one lap take longer than 5 s.", readout: "T", min: 5.001 },
+      ],
     },
     {
       id: "recap",

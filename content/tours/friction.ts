@@ -186,6 +186,10 @@ export const friction: TourInput = {
         { kind: "range", id: "m", label: "Box mass", min: 1, max: 8, step: 1, unit: "kg", decimals: 0 },
       ],
       suggestion: "Switch from wood to ice. How much easier is it to start the box sliding?",
+      goals: [
+        { text: "Find a box that slips with less than 2 N of pull.", readout: "grip", max: 1.999 },
+        { text: "Make a box hold on until more than 60 N.", readout: "grip", min: 60.001 },
+      ],
     },
     {
       id: "recap",

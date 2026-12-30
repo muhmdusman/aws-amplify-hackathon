@@ -88,6 +88,15 @@ export const stepSchema = z.object({
   examples: z.array(z.object({ title: z.string().min(3).max(50), text: z.string().min(10).max(240) })).optional(),
   controls: z.array(tourControlSchema).max(3).optional(),
   suggestion: z.string().max(120).optional(),
+  /**
+   * Challenges on the "try" step: met when a live readout is inside [min, max].
+   * Tests check that the starting settings don't meet them and that some
+   * setting of the step's controls does.
+   */
+  goals: z
+    .array(z.object({ text: z.string().min(5).max(90), readout: z.string(), min: z.number().optional(), max: z.number().optional() }).refine((g) => g.min !== undefined || g.max !== undefined, "a goal needs min or max"))
+    .max(3)
+    .optional(),
   takeaways: z.array(z.string().min(5).max(160)).optional(),
   quiz: z
     .object({
@@ -151,6 +160,7 @@ export const tourSchema = z
       if (s.section === "law" && i === t.steps.findIndex((x) => x.section === "law") && !s.law) issue("the first 'law' step needs a law", p);
       if (s.quiz && !s.quiz.options.some((o) => o.id === s.quiz!.correctId)) issue("quiz correctId must be an option", p);
       if (s.section !== "try" && s.controls?.length) issue("only the 'try' step has controls", p);
+      if (s.section !== "try" && s.goals?.length) issue("only the 'try' step has challenges", p);
       const ats = beatTimes(s);
       for (let k = 1; k < ats.length; k++) if (ats[k] <= ats[k - 1]) issue("beat times must increase", p);
     });

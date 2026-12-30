@@ -209,6 +209,10 @@ export const simplePendulum: TourInput = {
         { kind: "range", id: "amp", label: "Swing angle", min: 5, max: 80, step: 1, unit: "°", decimals: 0 },
       ],
       suggestion: "Make the string four times longer. What happens to the period?",
+      goals: [
+        { text: "Make one swing take longer than 3 s.", readout: "T", min: 3.001 },
+        { text: "Make the small-swing rule wrong by more than 5%.", readout: "diff", min: 5.001 },
+      ],
     },
     {
       id: "recap",
