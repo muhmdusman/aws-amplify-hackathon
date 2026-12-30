@@ -6,7 +6,7 @@ const TWO = { target: [0.55, 0.35, 0] as [number, number, number], radius: 4.8, 
 export const newtonsSecondLaw: TourInput = {
   id: "newtons-second-law",
   slug: "newtons-second-law",
-  order: 4,
+  order: 5,
   unit: "newton",
   title: "Newton's second law, F = ma",
   blurb: "Why a steady push makes things speed up, and why heavy things speed up more slowly.",

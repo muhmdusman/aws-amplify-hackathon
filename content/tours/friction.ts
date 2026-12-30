@@ -8,7 +8,7 @@ const TWO = { target: [0.75, 0.35, 0] as V3, radius: 3.5, w: 7.0, h: 1.2, depth:
 export const friction: TourInput = {
   id: "friction",
   slug: "friction",
-  order: 7,
+  order: 8,
   unit: "everyday",
   title: "Friction",
   blurb: "The force that stops things sliding: why a box won't budge at first, then suddenly slips.",

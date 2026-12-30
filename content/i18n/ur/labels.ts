@@ -6,6 +6,14 @@
  * (acceleration), معیارِ حرکت (momentum); "stretch" (extra length) is پھیلاؤ.
  */
 export const urLabels: Record<string, string> = {
+  // Describing motion
+  "fast car": "تیز گاڑی",
+  "slow car": "آہستہ گاڑی",
+  "Distance so far": "اب تک کا فاصلہ",
+  "Average speed so far": "اب تک کی اوسط رفتار",
+  "Fast car's distance": "تیز گاڑی کا فاصلہ",
+  "Slow car's distance": "آہستہ گاڑی کا فاصلہ",
+  "Time to go 100 m": "100 m جانے کا وقت",
   // Forces
   force: "قوت",
   "Force (N)": "قوت (N)",

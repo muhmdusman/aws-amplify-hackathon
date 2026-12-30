@@ -25,11 +25,12 @@ export const ur: Dict = {
     recap: "خلاصہ",
   },
   units: {
+    describing: "حرکت کو بیان کرنا",
     forces: "قوتیں",
     newton: "نیوٹن کے قوانین",
     everyday: "روزمرہ زندگی میں قوتیں",
     oscillations: "ارتعاش",
-    motion: "حرکت",
+    motion: "معیارِ حرکت اور دائروی حرکت",
     maths: "حقیقی زندگی میں ریاضی",
     advanced: "اعلیٰ تجربات",
   },

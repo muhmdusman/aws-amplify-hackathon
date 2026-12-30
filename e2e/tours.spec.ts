@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TOURS } from "../content/tours";
+import { UNIT_LIST } from "../src/lessons/catalog";
 
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -256,13 +257,14 @@ test("landing: start button, topic path and lesson cards", async ({ page }) => {
 
 test("lessons index: units, filters, search and start path", async ({ page }) => {
   await page.goto("/learn");
-  for (const n of ["01", "02", "03", "04", "05", "06"]) await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: n })).toBeVisible();
+  const nn = (id: string) => String(UNIT_LIST.find((u) => u.id === id)!.n).padStart(2, "0");
+  for (const u of UNIT_LIST) if (TOURS.some((t) => t.unit === u.id) || u.id === "advanced") await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: String(u.n).padStart(2, "0") })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Start here" })).toBeVisible();
   await page.getByRole("radio", { name: "Grade 12" }).click();
   await expect(page.getByText("lessons match")).toBeVisible();
   // The units without grade 12 lessons disappear; the start-here path always stays.
-  await expect(page.getByRole("heading", { level: 2, name: /01\s*Forces/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 2, name: /06\s*Advanced experiments/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: new RegExp(`${nn("forces")}\\s*Forces`) })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: new RegExp(`${nn("advanced")}\\s*Advanced experiments`) })).toBeVisible();
   await page.getByRole("radio", { name: "All grades" }).click();
   await page.getByLabel("Find a lesson").fill("pendulum");
   // Lessons are numbered in course order, so the number follows the content.

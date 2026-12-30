@@ -5,6 +5,14 @@
  * velocidad, as in school physics.
  */
 export const esLabels: Record<string, string> = {
+  // Describing motion
+  "fast car": "coche rápido",
+  "slow car": "coche lento",
+  "Distance so far": "Distancia hasta ahora",
+  "Average speed so far": "Rapidez media hasta ahora",
+  "Fast car's distance": "Distancia del coche rápido",
+  "Slow car's distance": "Distancia del coche lento",
+  "Time to go 100 m": "Tiempo para recorrer 100 m",
   // Forces
   force: "fuerza",
   "Force (N)": "Fuerza (N)",

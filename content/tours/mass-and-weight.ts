@@ -9,7 +9,7 @@ const BAL = { target: [0, 1.0, 0] as V3, radius: 2.6, w: 5.0, h: 2.2, depth: 1.2
 export const massAndWeight: TourInput = {
   id: "mass-and-weight",
   slug: "mass-and-weight",
-  order: 6,
+  order: 7,
   unit: "everyday",
   title: "Mass and weight",
   blurb: "Why a kilogram is a kilogram everywhere, but its weight on the Moon is only a sixth of its weight on Earth.",

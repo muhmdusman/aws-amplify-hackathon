@@ -8,7 +8,7 @@ const GRAPH = { target: [0, 1.8, 0] as V3, radius: 1.8 };
 export const springsAndStretching: TourInput = {
   id: "springs-and-stretching",
   slug: "springs-and-stretching",
-  order: 8,
+  order: 9,
   unit: "oscillations",
   title: "Springs and stretching",
   blurb: "Pull a spring twice as hard and it stretches twice as far, until you pull too hard. Hooke's law, and where it stops working.",

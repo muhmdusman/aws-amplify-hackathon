@@ -5,7 +5,7 @@ const VIEW = { target: [0, 0.45, 0] as [number, number, number], radius: 3.6, w:
 export const whatIsAForce: TourInput = {
   id: "what-is-a-force",
   slug: "what-is-a-force",
-  order: 1,
+  order: 2,
   unit: "forces",
   title: "What is a force?",
   blurb: "Pushes and pulls: how forces start, stop and steer things, and why balanced forces change nothing.",

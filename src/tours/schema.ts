@@ -110,11 +110,13 @@ export const stepSchema = z.object({
 export type TourStep = z.infer<typeof stepSchema>;
 
 export const UNITS = [
-  { id: "forces", n: 1, title: "Forces" },
-  { id: "newton", n: 2, title: "Newton's laws" },
-  { id: "everyday", n: 3, title: "Forces in everyday life" },
-  { id: "oscillations", n: 4, title: "Oscillations" },
-  { id: "motion", n: 5, title: "Motion" },
+  { id: "describing", n: 1, title: "Describing motion" },
+  { id: "forces", n: 2, title: "Forces" },
+  { id: "newton", n: 3, title: "Newton's laws" },
+  { id: "everyday", n: 4, title: "Forces in everyday life" },
+  { id: "oscillations", n: 5, title: "Oscillations" },
+  { id: "motion", n: 6, title: "Momentum and circular motion" },
+  { id: "maths", n: 7, title: "Maths in real life" },
 ] as const;
 export type UnitId = (typeof UNITS)[number]["id"];
 
