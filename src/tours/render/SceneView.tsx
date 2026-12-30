@@ -9,7 +9,19 @@ import { useEffect, useState } from "react";
 import { useStage } from "../stage";
 import { Scene2D } from "./Scene2D";
 
-const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
+/** Stands in for the 3D view when its code can't be downloaded (offline, or a dropped connection): the 2D view stays. */
+function No3D({ onLost }: { onLost: () => void }) {
+  useEffect(() => onLost(), [onLost]);
+  return null;
+}
+
+const Scene3D = dynamic(
+  () =>
+    import("./Scene3D").catch(() => ({
+      default: No3D as unknown as typeof import("./Scene3D").default,
+    })),
+  { ssr: false },
+);
 
 export function hasWebGL(): boolean {
   try {
