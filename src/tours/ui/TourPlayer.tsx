@@ -151,7 +151,7 @@ function Player({ tour, prev, next, lessonNumber, total }: { tour: Tour; prev: N
             </h2>
           </div>
           <Beats step={step} current={beat} times={times} />
-          <StepExtras step={step} symbol={symbol} onSymbol={setSymbol} tryParams={tryParams} onTryParams={setTryParams} next={next} />
+          <StepExtras tour={tour} step={step} symbol={symbol} onSymbol={setSymbol} tryParams={tryParams} onTryParams={setTryParams} next={next} />
         </div>
 
         <nav className="flex items-center gap-2 border-t border-line px-4 py-3 lg:px-5" aria-label="Step navigation">
@@ -262,6 +262,7 @@ function Rich({ text, terms }: { text: string; terms: string[] }) {
 }
 
 function StepExtras({
+  tour,
   step,
   symbol,
   onSymbol,
@@ -269,6 +270,7 @@ function StepExtras({
   onTryParams,
   next,
 }: {
+  tour: Tour;
   step: TourStep;
   symbol: number | null;
   onSymbol: (i: number | null) => void;
@@ -344,6 +346,28 @@ function StepExtras({
         </ol>
       )}
       {step.quiz && <Quiz quiz={step.quiz} />}
+      {step.section === "recap" && (
+        <details className="rounded-xl border border-line px-3 py-2 text-[15px]">
+          <summary className="cursor-pointer font-semibold">Sources and simplifications</summary>
+          <p className="mt-2 text-ink-2">To keep it clear, this lesson simplifies some things:</p>
+          <ul className="ms-5 list-disc text-ink-2">
+            {tour.simplifications.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-ink-2">Checked against:</p>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {tour.sources.map((src) => (
+              <li key={src.url}>
+                <a href={src.url} className="font-semibold text-accent underline underline-offset-2" target="_blank" rel="noopener noreferrer">
+                  {src.title}
+                </a>
+                <span className="text-ink-2"> · {src.usedFor}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {step.section === "recap" && (
         <p className="text-[15px] text-ink-2">
           {next ? (

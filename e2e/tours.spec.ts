@@ -101,6 +101,10 @@ test("recap quiz explains the answer", async ({ page }) => {
   const q = t.steps.at(-1)!.quiz!;
   await panel(page).getByRole("radio", { name: q.options.find((o) => o.id === q.correctId)!.text }).click();
   await expect(panel(page).getByText(q.why)).toBeVisible();
+  // The recap lists the lesson's simplifications and links its sources.
+  await panel(page).getByText("Sources and simplifications").click();
+  await expect(panel(page).getByText(t.simplifications[0])).toBeVisible();
+  await expect(panel(page).getByRole("link", { name: t.sources[0].title })).toHaveAttribute("href", t.sources[0].url);
 });
 
 test("2D fallback without WebGL draws every step", async ({ page }) => {
