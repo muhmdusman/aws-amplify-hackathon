@@ -97,7 +97,7 @@ export const esLabels: Record<string, string> = {
   "Stiff spring's stretch when it settles": "Estiramiento del resorte rígido al quedarse quieto",
   "Weight hanging": "Peso colgado",
   // Pendulum
-  bob: "masa",
+  bob: "bola",
   string: "hilo",
   pivot: "pivote",
   "pulls back": "tira hacia atrás",
