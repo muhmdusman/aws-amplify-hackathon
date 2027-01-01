@@ -7,7 +7,7 @@ const ALL = { target: [0, 1.2, 0] as V3, radius: 7.2, w: 15, h: 2.8, depth: 1.4,
 export const typesOfForce: TourInput = {
   id: "types-of-force",
   slug: "types-of-force",
-  order: 2,
+  order: 3,
   unit: "forces",
   title: "Types of force",
   blurb: "Weight, the normal force, tension, friction and air resistance: what each one is and where it comes from.",

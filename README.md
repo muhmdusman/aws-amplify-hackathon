@@ -2,13 +2,13 @@
 
 **Understand science by watching it work.**
 
-Nodal is a free set of short, guided physics lessons for students aged about 13 to 18. Each lesson explains one idea a step at a time while an animation shows it happening, and only then hands the student the controls. No sign-up, no ads, no trackers.
+Nodal is a free set of short, guided physics and maths lessons for students aged about 13 to 18. Each lesson explains one idea a step at a time while an animation shows it happening, and only then hands the student the controls. No sign-up, no ads, no trackers.
 
 Built for the AWS **Amplify Your Ideas** competition, category `#social-good`.
 
 ![The simple pendulum tour on a desktop: the 2 m pendulum swings half as often as the 0.5 m one](docs/evidence/tours/simple-pendulum/06-length-desktop.jpg)
 
-> **Status (30 December 2026).** All 11 guided tours are *verified*: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. Live at **https://nodal.amplify.app**, where the tour and offline tests and every-step screenshots also passed after the last merge ([production checks](docs/evidence/production/)).
+> **Status (30 December 2026).** All 13 guided tours are *verified*, in English, Urdu and Spanish: the end-to-end suite and a screenshot of every step passed on a deployed Amplify preview, on desktop and phone, with no console errors ([evidence](docs/evidence/preview/)). The 5 advanced experiments are *built*: they also passed there, but stay *built* until the backend's security test (`npm run test:rls`) has run. Live at **https://nodal.amplify.app**, where the tour and offline tests and every-step screenshots also passed after each merge ([production checks](docs/evidence/production/)).
 
 ## Why
 
@@ -16,7 +16,7 @@ Many students meet forces and motion as words and formulas to memorise, often wi
 
 Nodal shows each idea happening, explains it in plain words, and then lets the student change it. It runs in a phone browser, works without WebGL, needs no account, and once the lessons are saved on the device it works with no internet at all.
 
-**Languages:** English, Urdu (اردو, right to left) and Spanish (Español). Pick one from the globe in the header; lessons, buttons, scene labels and the Read aloud voice all change. Translated so far: What is a force? in Urdu and Spanish; more lessons follow, and untranslated ones open in English.
+**Languages:** English, Urdu (اردو, right to left) and Spanish (Español). Pick one from the globe in the header; lessons, buttons, scene labels and the Read aloud voice all change. All 13 guided tours are translated into both. A lesson added later opens in English until its translation is written.
 
 ## How a guided tour works
 
@@ -36,18 +36,22 @@ Play, pause, replay, ½× and ¼× speed, and the keyboard (← → Space R) wor
 
 | Unit | Lessons |
 | --- | --- |
-| 01 Forces | What is a force? · Types of force |
-| 02 Newton's laws | Newton's first law and inertia · Newton's second law, F = ma · Newton's third law |
-| 03 Forces in everyday life | Mass and weight · Friction |
-| 04 Oscillations | Springs and stretching · The simple pendulum |
-| 05 Motion | Momentum and collisions · Circular motion |
-| 06 Advanced experiments | Limits via Δt · Projectile motion · Derivatives · Integration with disks · Break it & fix it pendulum |
+| 01 Describing motion | Speed, distance and time |
+| 02 Forces | What is a force? · Types of force |
+| 03 Newton's laws | Newton's first law and inertia · Newton's second law, F = ma · Newton's third law |
+| 04 Forces in everyday life | Mass and weight · Friction |
+| 05 Oscillations | Springs and stretching · The simple pendulum |
+| 06 Momentum and circular motion | Momentum and collisions · Circular motion |
+| 07 Maths in real life | Area and volume: how much fits? |
+| 08 Advanced experiments | Limits via Δt · Projectile motion · Derivatives · Integration with disks · Break it & fix it pendulum |
+
+New students start with the path speed → what is a force → Newton's first and second laws → the simple pendulum. Maths lessons explain the maths through a job it does: *Area and volume* counts floor tiles and cubes in a box before it writes l × w × h, then works out how many litres a fish tank holds.
 
 Coverage comes from [`content/coverage.json`](content/coverage.json) (`npm run coverage:table` prints it); `content/coverage.test.ts` fails if it disagrees with the code.
 
 | Status | Guided tours | Advanced experiments | Planned topics |
 | --- | --- | --- | --- |
-| verified | 11 | 0 | – |
+| verified | 13 | 0 | – |
 | built | 0 | 5 | – |
 | planned | – | – | 10 |
 
@@ -85,7 +89,7 @@ flowchart LR
 - **A lesson is data.** A tour (`content/tours/*.ts`) is a list of steps; each step names a scene cue, a camera view, and sentences ("beats") with the time each one starts and what it shows or highlights. A new tour is mostly content.
 - **One scene, two renderers.** A scene (`src/tours/scenes/`) returns a list of primitives (boxes, balls, arrows, springs, labels, graphs) for any moment. The three.js renderer and the 2D canvas renderer draw the same list, so the 2D fallback (`?webgl=0`, no WebGL, or a lost context) shows every step.
 - **Static pages.** Every page is prerendered (`generateStaticParams`), so viewing a lesson uses CDN requests, not server compute. `/explore` and `/map` redirect to `/learn`.
-- **Offline.** "Save lessons for offline" on `/learn` stores every guided tour and the pages around them on the device (about 7 MB), through a small service worker (`public/sw.js`). Saved lessons open, play in 3D and link to each other with no connection; a page that isn't saved shows `/offline`. Nothing is stored until the student asks. Each saved page is kept with the files of its own build, and a saved copy is refreshed in the background after the site is updated ([D-27](docs/DECISIONS.md)). Nodal can also be added to a phone's home screen.
+- **Offline.** "Save lessons for offline" on `/learn` stores every guided tour and the pages around them on the device (about 7.6 MB), through a small service worker (`public/sw.js`). Saved lessons open, play in 3D and link to each other with no connection; a page that isn't saved shows `/offline`. Nothing is stored until the student asks. Each saved page is kept with the files of its own build, and a saved copy is refreshed in the background after the site is updated ([D-27](docs/DECISIONS.md)). Nodal can also be added to a phone's home screen.
 - **Backend.** The advanced experiments use the Amplify Gen 3 backend for anonymous prediction votes and short share links, behind row level security. Without a backend they fall back to on-device mode.
 
 | Table / function | Who can do what |
@@ -128,7 +132,7 @@ npm run build && npm start     # frontend only; votes and share links fall back 
 aws amplifygen3 local run      # full stack (needs Docker or Finch and AWS CLI 2.43 or later)
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (293 Vitest tests), `npx playwright test` (124 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `node scripts/offline-check.mjs <url>` (saves the lessons, then opens every one offline), `npm run test:rls` (needs a backend).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (379 Vitest tests), `npx playwright test` (142 tests on desktop 1440×900 and phone 390×844; 3 are desktop- or phone-only and skip on the other; `E2E_BASE_URL=<url>` runs them against a deployed site), `node scripts/offline-check.mjs <url>` (saves the lessons, then opens every one offline), `npm run test:rls` (needs a backend).
 
 ## Running cost
 

@@ -103,6 +103,32 @@ const ART: Record<string, React.ReactNode> = {
       <Arrow x1={54} y1={54} x2={28} y2={54} c={F} />
     </>
   ),
+  volume: (
+    <>
+      {[0, 1, 2].map((i) => (
+        <rect key={`b${i}`} x={52 + i * 18} y="46" width="16" height="16" rx="2" fill={OBJ} />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <rect key={`t${i}`} className="art-drop" x={52 + i * 18} y="28" width="16" height="16" rx="2" fill={OBJ2} />
+      ))}
+      <line x1="44" y1="64" x2="116" y2="64" stroke={INK} strokeWidth="3" />
+    </>
+  ),
+  speed: (
+    <>
+      <line x1="10" y1="56" x2="150" y2="56" stroke={INK} strokeWidth="3" />
+      {[20, 46, 72, 98, 124].map((x) => (
+        <circle key={x} cx={x} cy="61" r="2.6" fill={OBJ} />
+      ))}
+      <g className="art-glide">
+        <rect x="14" y="38" width="30" height="12" rx="3" fill={OBJ} />
+        <rect x="20" y="31" width="16" height="9" rx="2" fill="var(--metal)" />
+        <circle cx="21" cy="52" r="4" fill={INK} />
+        <circle cx="37" cy="52" r="4" fill={INK} />
+        <Arrow x1={48} y1={36} x2={70} y2={36} c={V} w={3} />
+      </g>
+    </>
+  ),
   spring: (
     <>
       <line x1="56" y1="6" x2="104" y2="6" stroke={INK} strokeWidth="3" />

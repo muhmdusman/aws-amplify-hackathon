@@ -1,5 +1,6 @@
 /** All guided tours in course order, validated once at import. */
 import { tourSchema, type Tour, type TourInput } from "@/tours/schema";
+import { areaAndVolume } from "./area-and-volume";
 import { circularMotion } from "./circular-motion";
 import { friction } from "./friction";
 import { massAndWeight } from "./mass-and-weight";
@@ -8,11 +9,13 @@ import { newtonsFirstLaw } from "./newtons-first-law";
 import { newtonsSecondLaw } from "./newtons-second-law";
 import { newtonsThirdLaw } from "./newtons-third-law";
 import { simplePendulum } from "./simple-pendulum";
+import { speedDistanceTime } from "./speed-distance-time";
 import { springsAndStretching } from "./springs-and-stretching";
 import { typesOfForce } from "./types-of-force";
 import { whatIsAForce } from "./what-is-a-force";
 
 const RAW: TourInput[] = [
+  speedDistanceTime,
   whatIsAForce,
   typesOfForce,
   newtonsFirstLaw,
@@ -24,6 +27,7 @@ const RAW: TourInput[] = [
   simplePendulum,
   momentumAndCollisions,
   circularMotion,
+  areaAndVolume,
 ];
 
 export const TOURS: Tour[] = RAW.map((t) => {

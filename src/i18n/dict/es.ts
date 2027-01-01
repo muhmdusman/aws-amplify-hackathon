@@ -25,11 +25,12 @@ export const es: Dict = {
     recap: "Repaso",
   },
   units: {
+    describing: "Describir el movimiento",
     forces: "Fuerzas",
     newton: "Leyes de Newton",
     everyday: "Fuerzas en la vida diaria",
     oscillations: "Oscilaciones",
-    motion: "Movimiento",
+    motion: "Cantidad de movimiento y movimiento circular",
     maths: "Matemáticas en la vida real",
     advanced: "Experimentos avanzados",
   },

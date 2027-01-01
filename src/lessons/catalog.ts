@@ -25,7 +25,7 @@ export interface CatalogItem {
   keywords: string[];
 }
 
-export const ADVANCED_UNIT = { id: "advanced", n: 6, title: "Advanced experiments" };
+export const ADVANCED_UNIT = { id: "advanced", n: 8, title: "Advanced experiments" };
 
 export const CATALOG: CatalogItem[] = [
   ...TOURS.map((t) => {
@@ -68,6 +68,6 @@ export const CATALOG: CatalogItem[] = [
 export const UNIT_LIST = [...UNITS.map((u) => ({ id: u.id, n: u.n, title: u.title })), ADVANCED_UNIT];
 
 /** "Start here" path through the first units. */
-export const START_PATH = ["what-is-a-force", "newtons-first-law", "newtons-second-law", "simple-pendulum", "momentum-and-collisions"];
+export const START_PATH = ["speed-distance-time", "what-is-a-force", "newtons-first-law", "newtons-second-law", "simple-pendulum"];
 
 export const ROADMAP = coverage.concepts.filter((c) => c.status === "planned" || c.status === "roadmap");

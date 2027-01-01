@@ -27,11 +27,12 @@ export const en = {
     recap: "Recap",
   },
   units: {
+    describing: "Describing motion",
     forces: "Forces",
     newton: "Newton's laws",
     everyday: "Forces in everyday life",
     oscillations: "Oscillations",
-    motion: "Motion",
+    motion: "Momentum and circular motion",
     maths: "Maths in real life",
     advanced: "Advanced experiments",
   },

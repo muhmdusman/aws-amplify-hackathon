@@ -153,3 +153,20 @@ The owner asked for a language choice. Urdu comes first (the owner's language, a
 - **Urdu font**: Noto Nastaliq Urdu, loaded only when a page shows Urdu text (its `unicode-range` covers Arabic script only), with taller line heights for Nastaliq.
 
 Rejected: translating on the fly in the browser (a flash of English, no prerendered HTML in the language) and a proxy that picks the language per request (server work on every page view).
+
+## D-29 The course starts from the basics, and maths gets its own unit (2026-12-30)
+
+The owner asked for concepts "starting from basics", easier for students, and for maths explained through how it is used. Two changes:
+
+- **A new first unit, "Describing motion"**, with *Speed, distance and time* as lesson 1. Forces, Newton's laws and everything after use speed, so a student who starts at the top now meets it first. The start path is speed → what is a force → Newton's first law → Newton's second law → the simple pendulum.
+- **A unit "Maths in real life"** (unit 7), separate from the advanced experiments (now unit 8). Its lessons explain one piece of school maths through a job it does: *Area and volume* counts tiles on a floor and cubes in a box before it gives l × w × h, then fills a fish tank in litres. Maths lessons use the same seven-part tour, the same colours and the same tests (short sentences, words defined before use, at least two sources).
+
+Rejected: putting maths lessons into the advanced experiments (those are for ages 16+ and need the backend), and a separate maths site (two visual languages, two indexes).
+
+## D-30 Numbers stay in reading order in right-to-left text (2026-12-30)
+
+Urdu reads right to left, but "0.5 m" and "0.1 kg" read left to right. Without help the browser's bidirectional algorithm showed them as "m 0.5" and "kg 0.1" in scene labels and lesson sentences. Each number with its unit is now wrapped in Unicode isolate marks (LRI … PDI) in a right-to-left language only: in scene labels (the label translator) and in every string of a translated lesson (`tourIn`), but not in formulas. 3D labels take `dir="auto"` and the 2D canvas sets `ctx.direction` per label, so an Urdu label reads right to left while "0.1 kg" alone reads left to right. The voice is given the text without the marks.
+
+Rejected: rewriting units in Urdu script ("میٹر"), which would make labels and formulas disagree (formulas stay in Latin letters, as in Urdu-medium textbooks), and wrapping numbers in `<bdi>` elements at render time, which would touch every component that shows lesson text and would not reach the canvas.
+
+Translation terms are kept the same across lessons. Spanish: *rapidez* for speed and *velocidad* for velocity, *la bola* for the pendulum bob (so it can't be confused with *masa*), *rozamiento*, *cantidad de movimiento*, *resorte*. Urdu (Pakistani Urdu-medium terms): قوت force, کل قوت net force, کمیت mass, وزن weight, رگڑ friction, اسراع acceleration, سمتی رفتار velocity, رفتار speed, معیارِ حرکت momentum, جمود inertia, دورانیہ period, رقبہ area, حجم volume. Spanish sentences use decimal commas (0,5 m); scene labels keep the dot for now.

@@ -25,7 +25,7 @@ export function LangProvider({ lang, dict, labels, children }: { lang: Lang; dic
     html.lang = lang;
     html.dir = LANG_INFO[lang].dir;
   }, [lang]);
-  const value = useMemo(() => ({ lang, dict, tl: makeTranslator(labels ?? {}) }), [lang, dict, labels]);
+  const value = useMemo(() => ({ lang, dict, tl: makeTranslator(labels ?? {}, { isolate: LANG_INFO[lang].dir === "rtl" }) }), [lang, dict, labels]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 }
 

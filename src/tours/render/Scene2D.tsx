@@ -11,6 +11,7 @@ import { useStageApi, type StageState } from "../stage";
 import type { Prim, V3, View } from "../types";
 import { readColors, type Colors } from "./colors";
 import { useLang } from "@/i18n/LangProvider";
+import { textDir } from "@/i18n/labels";
 import { wireRadius } from "./helix";
 import { translatePrims } from "./translate";
 import { labelPriority, placeLabels } from "./labels";
@@ -324,7 +325,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, prims: Prim[]
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = c.ink;
+    ctx.direction = textDir(l.text);
     ctx.fillText(l.text, x + 6, y + 15);
+    ctx.direction = "ltr";
   });
   ctx.globalAlpha = 1;
 }

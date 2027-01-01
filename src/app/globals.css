@@ -24,6 +24,7 @@
   --obj-a: #e8833a;
   --obj-b: #5b6b82;
   --obj-c: #8a6fb0;
+  --obj-water: #6cc0e5;
   --metal: #8f9aa6;
   --wood: #a8743f;
   --rope: #6b5b4b;
@@ -66,6 +67,7 @@
   --obj-a: #f29b55;
   --obj-b: #93a4bd;
   --obj-c: #b39ddb;
+  --obj-water: #3b9ccc;
   --metal: #7f8b97;
   --wood: #b98552;
   --rope: #c9b8a6;
@@ -130,8 +132,16 @@ body {
 html:lang(ur) body {
   line-height: 1.9;
 }
-html:lang(ur) :is(.leading-tight, .leading-snug, .leading-none, [class*="leading-["]) {
+/* Small text sizes set their own tight line height; Nastaliq needs the room there too. */
+html:lang(ur) :is(.text-xs, .text-sm) {
+  line-height: 1.85;
+}
+html:lang(ur) :is(.leading-tight, .leading-snug, .leading-none, [class*="leading-["]):not(h1, h2, h3) {
   line-height: 1.65;
+}
+/* Headings: at big sizes the tall letters and deep tails would reach the lines above and below. */
+html:lang(ur) :is(h1, h2, h3) {
+  line-height: 2;
 }
 html:lang(ur) .leading-relaxed {
   line-height: 2;

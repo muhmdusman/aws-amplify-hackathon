@@ -5,7 +5,7 @@ const VIEW = { target: [0, 0.55, 0] as [number, number, number], radius: 4.2, w:
 export const newtonsThirdLaw: TourInput = {
   id: "newtons-third-law",
   slug: "newtons-third-law",
-  order: 5,
+  order: 6,
   unit: "newton",
   title: "Newton's third law",
   blurb: "Every push gets a push back. Why the two forces never cancel, and why the lighter one moves faster.",

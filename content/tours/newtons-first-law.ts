@@ -7,7 +7,7 @@ const ONE_LANE = { target: [0.4, 0.2, 0] as [number, number, number], radius: 3.
 export const newtonsFirstLaw: TourInput = {
   id: "newtons-first-law",
   slug: "newtons-first-law",
-  order: 3,
+  order: 4,
   unit: "newton",
   title: "Newton's first law and inertia",
   blurb: "Why a sliding puck slows down, why it wouldn't without friction, and why you lurch forward when a bus brakes.",

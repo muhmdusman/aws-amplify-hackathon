@@ -10,7 +10,8 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-const first = TOURS[0];
+// A lesson whose try step shows a net force reading.
+const first = TOURS.find((t) => t.id === "what-is-a-force")!;
 
 test("Urdu lesson: right to left, Urdu words and labels, and every step works", async ({ page }) => {
   const errors = watchErrors(page);

@@ -2,6 +2,29 @@
 
 Read this file, `PLAN.md` and `DECISIONS.md` at the start of every session.
 
+## Daily status — 2026-12-30 (session 4: languages, the explaining voice, basics and maths)
+
+### DONE
+- The owner gave the production URL (https://nodal.amplify.app) and allowed merging to `main`. PR #4 was merged by the owner; production was checked after it (`docs/evidence/production/`).
+- [PR #5](https://github.com/muhmdusman/aws-amplify-hackathon/pull/5), merged: **Read aloud explains every card** (the picture, new words, the mix-up, the rule with each symbol lit up, examples, challenges, the recap and the quiz), and **Urdu and Spanish** (D-28): `/ur/...` and `/es/...` pages, a language menu, right-to-left layout, translated scene labels and a matching device voice.
+- [PR #6](https://github.com/muhmdusman/aws-amplify-hackathon/pull/6): **Speed, distance and time** (new first lesson and unit "Describing motion") and **Area and volume** (new unit "Maths in real life"), D-29; **all 13 tours in Urdu and Spanish**; numbers and units keep their order in right-to-left text (D-30); taller Urdu headings. Both new tours verified on the PR #6 preview.
+
+### METRICS (PR #6 preview at `0497edc`)
+- Vitest 379 passing. Playwright 142 tests: 139 passed, 3 skipped (desktop- or phone-only), locally and against `https://pr-6-3gcl--nodal.amplify.app`.
+- `offline-check`: 18 pages saved (about 7.6 MB), all 13 tours opened offline in 3D, 0 problems.
+- Screenshots on the preview: 176 (new tours in 3D and 2D, Urdu and Spanish), 0 console errors.
+- Amplify adapter manifest: 283 rules after splitting, longest 200 characters.
+
+### NEXT (in order)
+1. Merge PR #6, then check production (tours and offline e2e, offline check, screenshots of the new tours).
+2. More basics and maths, each with tests, Urdu and Spanish, screenshots and a preview check: velocity and acceleration, distance–time graphs, percentages and discounts, ratio and scale, negative numbers, straight-line graphs, Pythagoras, circles, averages, probability, work and energy, pressure, density, waves.
+3. Better 3D models (rounded boxes, wheels, contact shadows, lighting) without raising blocking time.
+4. Submission documents (`docs/REQUIREMENTS.md`), then Lighthouse again on tour and Urdu pages.
+
+### BLOCKED
+1. `npm run test:rls` (no Docker here), so the experiments stay *built*.
+2. No AWS credentials: deployment logs can't be read, and deploys go through merges only.
+
 ## Daily status — 2026-12-30 (session 3: after the redesign merge, PR #4)
 
 ### DONE

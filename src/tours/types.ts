@@ -21,7 +21,9 @@ export type Tone =
   | "wood"
   | "rope"
   | "good"
-  | "warn";
+  | "warn"
+  /** Water and other liquids (not an arrow colour). */
+  | "water";
 
 export type Surface = "ice" | "wood" | "carpet" | "rubber" | "table" | "track" | "plain" | "moon" | "mars" | "jupiter";
 
